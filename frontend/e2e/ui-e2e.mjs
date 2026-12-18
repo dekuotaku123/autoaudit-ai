@@ -160,12 +160,16 @@ try {
   await page.getByRole("button", { name: /Dana Example/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
   await page.waitForURL(/\/login/);
+  await page.getByRole("heading", { name: "Sign in" }).waitFor();
+  const r = await page.request.get(`${BASE}/api/auth/me`);
+  assert.equal(r.status(), 401, "session cookie cleared after sign-out");
 
-  const relevant = consoleErrors.filter((e) => !/401 \(Unauthorized\)/.test(e));
+  // Expected resource errors: 401 (signed-out checks), 422 (deliberate weak password), 404 (compare tab without history)
+  const relevant = consoleErrors.filter((e) => !/status of (401|404|422) /.test(e));
   assert.deepEqual(relevant, [], `no browser console errors: ${relevant.join("\n")}`);
   console.log("UI E2E PASSED");
 } catch (e) {
-  await page.screenshot({ path: `${SHOTS}/../_e2e-failure.png`, fullPage: true }).catch(() => {});
+  await page.screenshot({ path: `${SHOTS}/_e2e-failure.png`, fullPage: true }).catch(() => {});
   console.error("UI E2E FAILED:", e.message);
   console.error("console errors:", consoleErrors);
   process.exitCode = 1;

@@ -21,7 +21,7 @@ _Last updated: 2026-12-19._ This file records what is built, what has been verif
 | Reports: JSON / HTML / PDF / Markdown, remediation plan, comparison | ✅ (PDF content verified as `%PDF`; visual review of the PDF layout still pending) |
 | Celery + Redis job queue (idempotent, locked, acks_late) | ✅ Tested |
 | CLI (`python -m app.cli scan`) with fail-on/warn-on policy | ✅ Tested locally |
-| Frontend (React + TS + Tailwind + Radix + Recharts, light/dark) | ✅ Built, typechecked, unit-tested; UI E2E passes every step except the final sign-out redirect (under investigation) |
+| Frontend (React + TS + Tailwind + Radix + Recharts, light/dark) | ✅ Built, typechecked, unit-tested; UI E2E (Playwright) **passes end-to-end** |
 | Docker images + docker-compose (db, redis, api, worker, web/nginx) | ✅ Full stack runs locally |
 | GitHub Actions (composite action, reusable workflow, repo CI) | ⏳ Pending (folders exist, files not written) |
 | Docs (README, ARCHITECTURE, SECURITY, REDACTION, SEVERITY, FRAMEWORKS, DEPLOYMENT) | ⏳ Pending |
@@ -41,7 +41,7 @@ All runs were on Windows 11 + Docker Desktop. Backend tests ran inside the `auto
 | Frontend typecheck | `tsc -b` | clean |
 | Frontend unit tests | `vitest run` | **13 passed** |
 | Frontend production build | `vite build` | OK |
-| UI E2E (Playwright/Chromium in `mcr.microsoft.com/playwright:v1.49.1-noble`, against the compose stack via nginx) | `frontend/e2e/ui-e2e.mjs` | Passed: login redirect, register (weak password rejected), empty states, ZIP upload, start audit, live progress → completed, findings filters, finding detail shows `[REDACTED:…]` with no raw key, triage (justification enforced), controls, report + PDF download, compare empty state, dashboard, frameworks, settings, dark theme. **Failing: the final step, where sign-out didn't reach `/login` within 30 s.** Under investigation. |
+| UI E2E (Playwright/Chromium in `mcr.microsoft.com/playwright:v1.49.1-noble`, against the compose stack via nginx) | `frontend/e2e/ui-e2e.mjs` | Passed: login redirect, register (weak password rejected), empty states, ZIP upload, start audit, live progress → completed, findings filters, finding detail shows `[REDACTED:…]` with no raw key, triage (justification enforced), controls, report + PDF download, compare empty state, dashboard, frameworks, settings, dark theme. Sign-out also passes: it reaches `/login` and `/api/auth/me` then returns 401. **Result: `UI E2E PASSED`.** |
 | Docker images | `docker compose build api web` | both built |
 | Full-stack API smoke via nginx (`scripts/api_smoke.sh http://127.0.0.1:8080`) | upload sample ZIP → Celery audit → poll → findings → exports | status `completed` 100%; **67 findings** (5 critical, 37 high on dashboard); PDF 66,896 B, JSON 550,298 B, HTML 143,509 B |
 | CLI scan of sample repo (earlier build) | `python -m app.cli scan sample_repositories/vulnerable-clinic-app` | `completed`; all scanners `completed`; README prompt-injection flagged |
@@ -73,6 +73,7 @@ The integration tests cover:
 11. Luhn uniformity check rejected the 4111… test card. Fix: threshold `<= 1`.
 12. Dedup merged two different rules from the same scanner (DKR-001 and DKR-002). Fix: same-source/different-rule guard.
 13. vitest 2 bundled vite 5, causing a type conflict. Fix: vitest 3.0.5.
+14. Sign-out left a stale signed-in user in the UI, because `queryClient.clear()` detached the mounted `me` observer. Fix: set `me` to null in place and remove the other cached queries. Found by the UI E2E test.
 
 ---
 
@@ -89,17 +90,16 @@ The integration tests cover:
 
 ## 5. Pending tasks (next session)
 
-1. Fix the sign-out redirect that fails in the UI E2E run, then rerun `frontend/e2e/ui-e2e.mjs`.
-2. GitHub Actions:
+1. GitHub Actions:
    - `github-actions/autoaudit/action.yml` (composite, runs the CLI)
    - a reusable workflow and an example workflow
    - `.github/workflows/ci.yml` (backend + frontend tests)
    - document token scopes and permissions
-3. Docs: README plus `docs/ARCHITECTURE.md`, `SECURITY.md`, `REDACTION.md`, `SEVERITY.md`, `FRAMEWORKS.md`, `DEPLOYMENT.md`.
-4. Demo-mode seed script (demo user, sample repo, real audit, labeled demo).
-5. Visual check of the rendered PDF report.
-6. Lock Python dependencies (`pip freeze` → `requirements.lock`).
-7. Final engineering summary.
+2. Docs: README plus `docs/ARCHITECTURE.md`, `SECURITY.md`, `REDACTION.md`, `SEVERITY.md`, `FRAMEWORKS.md`, `DEPLOYMENT.md`.
+3. Demo-mode seed script (demo user, sample repo, real audit, labeled demo).
+4. Visual check of the rendered PDF report.
+5. Lock Python dependencies (`pip freeze` → `requirements.lock`).
+6. Final engineering summary.
 
 ---
 

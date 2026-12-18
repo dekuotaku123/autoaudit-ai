@@ -43,8 +43,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     refresh: () => q.refetch(),
     logout: async () => {
       await api.logout().catch(() => undefined);
-      qc.clear();
+      // Update "me" in place (qc.clear() would detach the mounted observer and leave a stale user),
+      // then drop every other cached query so no previous user's data survives sign-out.
       qc.setQueryData(["me"], null);
+      qc.removeQueries({ predicate: (q) => q.queryKey[0] !== "me" });
     },
     can: (role) => !!me && RANK[me.role] >= RANK[role],
   };

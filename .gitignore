@@ -28,3 +28,4 @@ Thumbs.db
 .idea/
 .vscode/
 frontend/*.tsbuildinfo
+docs/screenshots/_e2e-failure.png
