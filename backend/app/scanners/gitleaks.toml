@@ -1,0 +1,5 @@
+# Supplied explicitly so that a `.gitleaks.toml` inside an audited repository cannot change the scan.
+title = "AutoAudit.AI gitleaks configuration"
+
+[extend]
+useDefault = true

@@ -1,0 +1,104 @@
+# AutoAudit.AI local Semgrep rule pack (original rules; no registry download at scan time).
+# Metadata `autoaudit_tags` drives the mapping to compliance controls.
+rules:
+  - id: aa-sg-py-sqli-format
+    languages: [python]
+    severity: ERROR
+    message: SQL statement built with string formatting is passed to execute(); use bound parameters.
+    metadata: {cwe: "CWE-89", autoaudit_tags: [injection, input_validation], confidence: HIGH}
+    patterns:
+      - pattern-either:
+          - pattern: $CUR.execute(f"...", ...)
+          - pattern: $CUR.execute("..." % $X, ...)
+          - pattern: $CUR.execute("..." + $X, ...)
+          - pattern: $CUR.execute("...".format(...), ...)
+          - pattern: |
+              $Q = f"..."
+              ...
+              $CUR.execute($Q, ...)
+          - pattern: |
+              $Q = "..." + $X
+              ...
+              $CUR.execute($Q, ...)
+
+  - id: aa-sg-py-flask-request-to-shell
+    languages: [python]
+    severity: ERROR
+    message: Data from the HTTP request flows into a shell command.
+    metadata: {cwe: "CWE-78", autoaudit_tags: [injection], confidence: MEDIUM}
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: flask.request.$ATTR
+          - pattern: request.args.get(...)
+          - pattern: request.form.get(...)
+          - pattern: request.json
+    pattern-sinks:
+      - pattern-either:
+          - pattern: os.system(...)
+          - pattern: subprocess.$F(..., shell=True, ...)
+          - pattern: os.popen(...)
+
+  - id: aa-sg-py-request-to-sql
+    languages: [python]
+    severity: ERROR
+    message: Data from the HTTP request flows into a SQL execute() call without parameter binding.
+    metadata: {cwe: "CWE-89", autoaudit_tags: [injection, input_validation], confidence: HIGH}
+    mode: taint
+    pattern-sources:
+      - pattern-either:
+          - pattern: request.args.get(...)
+          - pattern: request.form.get(...)
+          - pattern: request.form[...]
+          - pattern: request.args[...]
+          - pattern: request.json
+    pattern-sinks:
+      - patterns:
+          - pattern: $CUR.execute($Q, ...)
+          - focus-metavariable: $Q
+
+  - id: aa-sg-js-sqli-template
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: SQL query built from a template literal with interpolation; use parameterised queries.
+    metadata: {cwe: "CWE-89", autoaudit_tags: [injection, input_validation], confidence: MEDIUM}
+    pattern-either:
+      - pattern: $DB.query(`...${$X}...`, ...)
+      - pattern: $DB.execute(`...${$X}...`, ...)
+      - pattern: $DB.query("..." + $X, ...)
+
+  - id: aa-sg-js-express-no-helmet
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: Express application created without helmet() security headers middleware in this file.
+    metadata: {cwe: "CWE-693", autoaudit_tags: [security_headers, configuration], confidence: LOW}
+    patterns:
+      - pattern: $APP = express()
+      - pattern-not-inside: |
+          $APP = express()
+          ...
+          $APP.use(helmet(...))
+      - pattern-not-inside: |
+          $APP = express()
+          ...
+          $APP.use(helmet())
+
+  - id: aa-sg-js-child-process-exec
+    languages: [javascript, typescript]
+    severity: ERROR
+    message: child_process.exec called with a dynamic command string.
+    metadata: {cwe: "CWE-78", autoaudit_tags: [injection], confidence: MEDIUM}
+    pattern-either:
+      - pattern: require('child_process').exec(`...${$X}...`, ...)
+      - pattern: $CP.exec("..." + $X, ...)
+      - pattern: $CP.exec(`...${$X}...`, ...)
+
+  - id: aa-sg-generic-hardcoded-jwt-secret
+    languages: [python, javascript, typescript]
+    severity: WARNING
+    message: JWT signed or verified with a hard-coded string secret.
+    metadata: {cwe: "CWE-798", autoaudit_tags: [secrets, authentication], confidence: HIGH}
+    pattern-either:
+      - pattern: jwt.encode($P, "...", ...)
+      - pattern: jwt.sign($P, "...", ...)
+      - pattern: jwt.verify($T, "...", ...)

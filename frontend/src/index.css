@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 222 47% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 47% 11%;
+    --muted: 214 32% 95%;
+    --muted-foreground: 215 16% 42%;
+    --accent: 214 32% 94%;
+    --accent-foreground: 222 47% 11%;
+    --primary: 221 83% 45%;
+    --primary-foreground: 0 0% 100%;
+    --destructive: 0 72% 46%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 214 28% 88%;
+    --input: 214 28% 84%;
+    --ring: 221 83% 53%;
+    --sidebar: 220 33% 98%;
+  }
+  .dark {
+    --background: 224 30% 7%;
+    --foreground: 213 31% 92%;
+    --card: 224 28% 10%;
+    --card-foreground: 213 31% 92%;
+    --muted: 223 22% 16%;
+    --muted-foreground: 215 18% 64%;
+    --accent: 223 22% 17%;
+    --accent-foreground: 213 31% 92%;
+    --primary: 217 91% 60%;
+    --primary-foreground: 222 47% 8%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 223 20% 19%;
+    --input: 223 20% 23%;
+    --ring: 217 91% 60%;
+    --sidebar: 224 30% 8.5%;
+  }
+  * {
+    @apply border-border;
+  }
+  html,
+  body,
+  #root {
+    @apply h-full;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "cv11", "ss01";
+  }
+}
+
+.code-block {
+  @apply overflow-x-auto rounded-md border bg-muted/50 p-3 font-mono text-[12.5px] leading-relaxed;
+}
+.recharts-text {
+  fill: hsl(var(--muted-foreground));
+}
+.recharts-cartesian-grid line {
+  stroke: hsl(var(--border));
+}

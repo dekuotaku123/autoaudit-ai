@@ -1,0 +1,22 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: meditrack
+spec:
+  replicas: 1
+  selector:
+    matchLabels: {app: meditrack}
+  template:
+    metadata:
+      labels: {app: meditrack}
+    spec:
+      hostNetwork: true
+      containers:
+        - name: web
+          image: meditrack/web:latest
+          securityContext:
+            privileged: true
+            allowPrivilegeEscalation: true
+          env:
+            - name: DB_PASSWORD
+              value: clinic-dummy-password-123

@@ -1,0 +1,138 @@
+# HIPAA Security Rule — 45 CFR Part 164, Subpart C (§§164.308, 164.310, 164.312, 164.314, 164.316)
+#
+# The Security Rule is a U.S. federal regulation (public domain). Descriptions below are
+# summaries written for this tool; consult the regulation text for authoritative wording:
+# https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C
+# HHS guidance: https://www.hhs.gov/hipaa/for-professionals/security/index.html
+#
+# "R" = required implementation specification, "A" = addressable (noted in category).
+framework:
+  id: hipaa
+  name: HIPAA
+  full_name: HIPAA Security Rule (45 CFR Part 164, Subpart C)
+  version: "45 CFR 164.302–164.318"
+  source_url: https://www.ecfr.gov/current/title-45/subtitle-A/subchapter-C/part-164/subpart-C
+  attribution: Summaries of the U.S. HIPAA Security Rule (public domain federal regulation) prepared for AutoAudit.AI.
+  disclaimer: >-
+    HIPAA compliance depends on risk analysis, policies, workforce practices, business associate agreements and
+    operational safeguards. Source-code analysis can only support a small part of the technical safeguards.
+
+controls:
+  # ---------- §164.308 Administrative safeguards ----------
+  - {ref: "164.308(a)(1)(ii)(A)", category: "Administrative Safeguards (R)", title: Risk analysis, assessability: requires_human_evidence, evidence_tags: [vulnerability_management],
+     description: "Conduct an accurate and thorough assessment of risks and vulnerabilities to the confidentiality, integrity and availability of ePHI."}
+  - {ref: "164.308(a)(1)(ii)(B)", category: "Administrative Safeguards (R)", title: Risk management, assessability: partial, evidence_tags: [vulnerability_management, dependency],
+     description: "Implement security measures sufficient to reduce risks and vulnerabilities to a reasonable and appropriate level.",
+     detection: "Known-vulnerable dependencies and high-severity weaknesses indicate unmitigated technical risk; the risk management programme itself requires human review."}
+  - {ref: "164.308(a)(1)(ii)(C)", category: "Administrative Safeguards (R)", title: Sanction policy, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Apply appropriate sanctions against workforce members who fail to comply with security policies."}
+  - {ref: "164.308(a)(1)(ii)(D)", category: "Administrative Safeguards (R)", title: Information system activity review, assessability: partial, evidence_tags: [logging, audit_logging, monitoring],
+     description: "Regularly review records of information system activity such as audit logs, access reports and security incident tracking.",
+     detection: "Applications must generate reviewable activity records; logging and audit-event code is evidence, its absence a potential gap. Review procedures require human verification."}
+  - {ref: "164.308(a)(2)", category: "Administrative Safeguards (R)", title: Assigned security responsibility, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Identify the security official responsible for security policies and procedures."}
+  - {ref: "164.308(a)(3)(ii)(A)", category: "Administrative Safeguards (A)", title: Workforce authorization and/or supervision, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Authorise and supervise workforce members who work with ePHI."}
+  - {ref: "164.308(a)(3)(ii)(B)", category: "Administrative Safeguards (A)", title: Workforce clearance procedure, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Determine that workforce access to ePHI is appropriate."}
+  - {ref: "164.308(a)(3)(ii)(C)", category: "Administrative Safeguards (A)", title: Termination procedures, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Terminate access to ePHI when employment ends."}
+  - {ref: "164.308(a)(4)(ii)(B)", category: "Administrative Safeguards (A)", title: Access authorization, assessability: partial, evidence_tags: [authorization, access_control, iam, least_privilege],
+     description: "Grant access to ePHI through authorised mechanisms (e.g. role-based access to systems and data).",
+     detection: "Routes without authorization checks, wildcard IAM and privileged containers are potential gaps; RBAC checks are evidence."}
+  - {ref: "164.308(a)(4)(ii)(C)", category: "Administrative Safeguards (A)", title: Access establishment and modification, assessability: requires_human_evidence, evidence_tags: [authorization],
+     description: "Establish, document, review and modify users' rights of access."}
+  - {ref: "164.308(a)(5)(ii)(A)", category: "Administrative Safeguards (A)", title: Security reminders, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Periodic security updates and awareness for the workforce."}
+  - {ref: "164.308(a)(5)(ii)(B)", category: "Administrative Safeguards (A)", title: Protection from malicious software, assessability: partial, evidence_tags: [vulnerability_management, dependency, ci_cd],
+     description: "Procedures for guarding against, detecting and reporting malicious software.",
+     detection: "Supply-chain weaknesses (remote scripts piped to shells, unpinned/vulnerable dependencies) are potential gaps."}
+  - {ref: "164.308(a)(5)(ii)(C)", category: "Administrative Safeguards (A)", title: Log-in monitoring, assessability: partial, evidence_tags: [audit_logging, authentication, logging],
+     description: "Procedures for monitoring log-in attempts and reporting discrepancies.",
+     detection: "Login handlers that do not log success/failure are potential gaps."}
+  - {ref: "164.308(a)(5)(ii)(D)", category: "Administrative Safeguards (A)", title: Password management, assessability: partial, evidence_tags: [authentication, secrets, cryptography],
+     description: "Procedures for creating, changing and safeguarding passwords.",
+     detection: "Hard-coded passwords, plaintext comparison and weak password hashing are potential gaps; Argon2/bcrypt usage is evidence."}
+  - {ref: "164.308(a)(6)(ii)", category: "Administrative Safeguards (R)", title: Security incident response and reporting, assessability: requires_human_evidence, evidence_tags: [incident_response, monitoring],
+     description: "Identify and respond to suspected or known security incidents, mitigate harmful effects and document incidents."}
+  - {ref: "164.308(a)(7)(ii)(A)", category: "Administrative Safeguards (R)", title: Data backup plan, assessability: partial, evidence_tags: [backup],
+     description: "Create and maintain retrievable exact copies of ePHI.",
+     detection: "Backup retention and point-in-time recovery settings in infrastructure code are evidence."}
+  - {ref: "164.308(a)(7)(ii)(B)", category: "Administrative Safeguards (R)", title: Disaster recovery plan, assessability: requires_human_evidence, evidence_tags: [backup, availability],
+     description: "Procedures to restore any loss of data."}
+  - {ref: "164.308(a)(7)(ii)(C)", category: "Administrative Safeguards (R)", title: Emergency mode operation plan, assessability: requires_human_evidence, evidence_tags: [availability],
+     description: "Procedures to continue critical business processes protecting ePHI while operating in emergency mode."}
+  - {ref: "164.308(a)(7)(ii)(D)", category: "Administrative Safeguards (A)", title: Testing and revision procedures, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Periodic testing and revision of contingency plans."}
+  - {ref: "164.308(a)(7)(ii)(E)", category: "Administrative Safeguards (A)", title: Applications and data criticality analysis, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Assess the relative criticality of applications and data supporting contingency plans."}
+  - {ref: "164.308(a)(8)", category: "Administrative Safeguards (R)", title: Evaluation, assessability: partial, evidence_tags: [ci_cd, testing, vulnerability_management],
+     description: "Perform periodic technical and non-technical evaluations of security safeguards.",
+     detection: "Automated security scanning in CI is supporting evidence of ongoing technical evaluation."}
+  - {ref: "164.308(b)(1)", category: "Administrative Safeguards (R)", title: Business associate contracts, assessability: not_assessable, evidence_tags: [],
+     description: "Obtain satisfactory assurances (business associate agreements) that business associates safeguard ePHI."}
+  # ---------- §164.310 Physical safeguards ----------
+  - {ref: "164.310(a)(2)(i)", category: "Physical Safeguards (A)", title: Contingency operations (facility access), assessability: not_assessable, evidence_tags: [],
+     description: "Facility access in support of restoration of lost data under contingency plans."}
+  - {ref: "164.310(a)(2)(ii)", category: "Physical Safeguards (A)", title: Facility security plan, assessability: not_assessable, evidence_tags: [],
+     description: "Safeguard facilities and equipment from unauthorised physical access, tampering and theft."}
+  - {ref: "164.310(a)(2)(iii)", category: "Physical Safeguards (A)", title: Access control and validation procedures, assessability: not_assessable, evidence_tags: [],
+     description: "Control and validate individuals' physical access to facilities."}
+  - {ref: "164.310(a)(2)(iv)", category: "Physical Safeguards (A)", title: Maintenance records, assessability: not_assessable, evidence_tags: [],
+     description: "Document repairs and modifications to physical security components."}
+  - {ref: "164.310(b)", category: "Physical Safeguards (R)", title: Workstation use, assessability: not_assessable, evidence_tags: [],
+     description: "Specify proper functions and physical attributes of workstations that access ePHI."}
+  - {ref: "164.310(c)", category: "Physical Safeguards (R)", title: Workstation security, assessability: not_assessable, evidence_tags: [],
+     description: "Physical safeguards restricting workstation access to authorised users."}
+  - {ref: "164.310(d)(2)(i)", category: "Physical Safeguards (R)", title: Disposal, assessability: not_assessable, evidence_tags: [],
+     description: "Final disposition of ePHI and the hardware or media on which it is stored."}
+  - {ref: "164.310(d)(2)(ii)", category: "Physical Safeguards (R)", title: Media re-use, assessability: not_assessable, evidence_tags: [],
+     description: "Remove ePHI from electronic media before re-use."}
+  - {ref: "164.310(d)(2)(iii)", category: "Physical Safeguards (A)", title: Accountability for hardware and media, assessability: not_assessable, evidence_tags: [],
+     description: "Record movements of hardware and electronic media."}
+  - {ref: "164.310(d)(2)(iv)", category: "Physical Safeguards (A)", title: Data backup and storage before equipment movement, assessability: requires_human_evidence, evidence_tags: [backup],
+     description: "Create a retrievable copy of ePHI before moving equipment."}
+  # ---------- §164.312 Technical safeguards ----------
+  - {ref: "164.312(a)(2)(i)", category: "Technical Safeguards — Access Control (R)", title: Unique user identification, assessability: partial,
+     evidence_tags: [authentication, secrets],
+     description: "Assign a unique name/number to identify and track user identity.",
+     detection: "Shared hard-coded credentials and service passwords embedded in code undermine unique identification; per-user authentication is evidence."}
+  - {ref: "164.312(a)(2)(ii)", category: "Technical Safeguards — Access Control (R)", title: Emergency access procedure, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Procedures for obtaining necessary ePHI during an emergency."}
+  - {ref: "164.312(a)(2)(iii)", category: "Technical Safeguards — Access Control (A)", title: Automatic logoff, assessability: partial, evidence_tags: [session_management],
+     description: "Terminate electronic sessions after a predetermined period of inactivity.",
+     detection: "Token/session expiry configuration is evidence; disabled expiry validation is a potential gap."}
+  - {ref: "164.312(a)(2)(iv)", category: "Technical Safeguards — Access Control (A)", title: Encryption and decryption, assessability: partial,
+     evidence_tags: [encryption_at_rest, cryptography, cloud_storage],
+     description: "Mechanism to encrypt and decrypt ePHI.",
+     detection: "Disabled storage/database encryption and broken algorithms are potential gaps; KMS/encryption configuration is evidence."}
+  - {ref: "164.312(a)(1)", category: "Technical Safeguards — Access Control (R)", title: Access control (technical policies), assessability: partial,
+     evidence_tags: [access_control, authorization, authentication, iam, least_privilege, network_security],
+     description: "Technical policies and procedures allowing access to ePHI only to authorised persons or software programs.",
+     detection: "Unauthenticated sensitive endpoints, wildcard IAM, public data stores and permissive CORS are potential gaps."}
+  - {ref: "164.312(b)", category: "Technical Safeguards (R)", title: Audit controls, assessability: partial, evidence_tags: [audit_logging, logging, monitoring],
+     description: "Hardware, software and procedural mechanisms that record and examine activity in systems containing ePHI.",
+     detection: "Missing logging frameworks, unlogged authentication events and logging disabled in infrastructure are potential gaps."}
+  - {ref: "164.312(c)(1)", category: "Technical Safeguards (R)", title: Integrity, assessability: partial, evidence_tags: [input_validation, injection, deserialization],
+     description: "Policies and procedures to protect ePHI from improper alteration or destruction.",
+     detection: "Injection and unsafe deserialisation weaknesses allow improper alteration of data."}
+  - {ref: "164.312(c)(2)", category: "Technical Safeguards (A)", title: Mechanism to authenticate ePHI, assessability: partial, evidence_tags: [cryptography],
+     description: "Electronic mechanisms to corroborate that ePHI has not been altered or destroyed in an unauthorised manner (e.g. checksums, signatures).",
+     detection: "Use of broken hash functions for integrity is a potential gap."}
+  - {ref: "164.312(d)", category: "Technical Safeguards (R)", title: Person or entity authentication, assessability: partial,
+     evidence_tags: [authentication, session_management, secrets],
+     description: "Verify that a person or entity seeking access to ePHI is the one claimed.",
+     detection: "Disabled JWT verification, weak password storage and hard-coded credentials are potential gaps; MFA libraries are evidence."}
+  - {ref: "164.312(e)(2)(i)", category: "Technical Safeguards — Transmission Security (A)", title: Integrity controls in transit, assessability: partial, evidence_tags: [transport_security],
+     description: "Security measures ensuring transmitted ePHI is not improperly modified without detection.",
+     detection: "Disabled TLS certificate verification is a potential gap."}
+  - {ref: "164.312(e)(2)(ii)", category: "Technical Safeguards — Transmission Security (A)", title: Encryption in transit, assessability: automatic, evidence_tags: [transport_security, security_headers],
+     description: "Mechanism to encrypt ePHI whenever deemed appropriate during transmission.",
+     detection: "Cleartext HTTP endpoints, disabled TLS verification, insecure cookies and missing HSTS are potential gaps."}
+  # ---------- §164.314 / §164.316 ----------
+  - {ref: "164.314(a)", category: Organizational Requirements, title: Business associate contracts or other arrangements, assessability: not_assessable, evidence_tags: [],
+     description: "Contracts with business associates must meet the Security Rule's requirements."}
+  - {ref: "164.316(a)", category: Policies and Documentation, title: Policies and procedures, assessability: requires_human_evidence, evidence_tags: [incident_response],
+     description: "Implement reasonable and appropriate policies and procedures to comply with the Security Rule."}
+  - {ref: "164.316(b)", category: Policies and Documentation, title: Documentation and retention, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Maintain written documentation of policies, actions and assessments for six years and keep it available and updated."}

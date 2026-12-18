@@ -1,0 +1,184 @@
+# SOC 2 — AICPA Trust Services Criteria (2017, revised points of focus 2022)
+#
+# Control references (CC1.1 ... P8.1) follow the public numbering of the Trust Services
+# Criteria. Titles and descriptions below are ORIGINAL SUMMARIES written for this tool;
+# they are not the AICPA text. The authoritative criteria are published by the AICPA:
+# https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+#
+# assessability: automatic | partial | requires_human_evidence | not_assessable
+# evidence_tags link controls to deterministic rules / evidence detectors (see docs/FRAMEWORKS.md).
+framework:
+  id: soc2
+  name: SOC 2
+  full_name: AICPA Trust Services Criteria (SOC 2)
+  version: "TSC 2017 (points of focus revised 2022)"
+  source_url: https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022
+  attribution: >-
+    Criterion identifiers follow the AICPA Trust Services Criteria. Descriptions are paraphrased summaries
+    prepared for AutoAudit.AI and are not a substitute for the AICPA publication.
+  disclaimer: >-
+    A SOC 2 report can only be issued by a licensed CPA firm after examining controls over a period of time.
+    Repository analysis cannot establish SOC 2 compliance.
+
+controls:
+  # ---------------- CC1 Control environment ----------------
+  - {ref: CC1.1, category: "Security — Control Environment", title: Commitment to integrity and ethical values, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Leadership sets expectations for integrity and ethical behaviour and holds personnel to them (codes of conduct, acknowledgements, enforcement)."}
+  - {ref: CC1.2, category: "Security — Control Environment", title: Board oversight of internal control, assessability: requires_human_evidence, evidence_tags: [],
+     description: "A governing body independent of management oversees the design and operation of internal controls."}
+  - {ref: CC1.3, category: "Security — Control Environment", title: Structures, reporting lines and authority, assessability: requires_human_evidence, evidence_tags: [code_review],
+     description: "Management defines organisational structure, reporting lines and responsibilities for meeting objectives, including security responsibilities."}
+  - {ref: CC1.4, category: "Security — Control Environment", title: Commitment to competence, assessability: requires_human_evidence, evidence_tags: [],
+     description: "The organisation attracts, develops and retains competent personnel, including security training."}
+  - {ref: CC1.5, category: "Security — Control Environment", title: Accountability for internal control, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Individuals are held accountable for their internal-control responsibilities."}
+  # ---------------- CC2 Communication and information ----------------
+  - {ref: CC2.1, category: "Security — Communication and Information", title: Quality information supports internal control, assessability: partial, evidence_tags: [logging, monitoring, audit_logging],
+     description: "Relevant, quality information (including system logs and monitoring data) is obtained or generated to support internal control.",
+     detection: "Looks for logging frameworks, audit-event logging and monitoring integrations in code and configuration."}
+  - {ref: CC2.2, category: "Security — Communication and Information", title: Internal communication of security responsibilities, assessability: requires_human_evidence, evidence_tags: [incident_response, code_review],
+     description: "Security objectives and responsibilities are communicated internally, including channels to report concerns."}
+  - {ref: CC2.3, category: "Security — Communication and Information", title: External communication, assessability: partial, evidence_tags: [incident_response],
+     description: "The organisation communicates with external parties about matters affecting internal control, e.g. a vulnerability disclosure policy.",
+     detection: "Looks for SECURITY.md / vulnerability disclosure documentation."}
+  # ---------------- CC3 Risk assessment ----------------
+  - {ref: CC3.1, category: "Security — Risk Assessment", title: Objectives specified to enable risk identification, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Objectives are specified clearly enough to identify and assess risks relating to them."}
+  - {ref: CC3.2, category: "Security — Risk Assessment", title: Risk identification and analysis, assessability: requires_human_evidence, evidence_tags: [vulnerability_management],
+     description: "Risks to achieving objectives are identified and analysed across the entity, including technology and vendor risks."}
+  - {ref: CC3.3, category: "Security — Risk Assessment", title: Fraud risk, assessability: requires_human_evidence, evidence_tags: [],
+     description: "The potential for fraud is considered when assessing risks."}
+  - {ref: CC3.4, category: "Security — Risk Assessment", title: Assessment of significant change, assessability: requires_human_evidence, evidence_tags: [change_management],
+     description: "Changes that could significantly affect internal control (technology, business, people) are identified and assessed."}
+  # ---------------- CC4 Monitoring activities ----------------
+  - {ref: CC4.1, category: "Security — Monitoring Activities", title: Ongoing and separate evaluations, assessability: partial, evidence_tags: [ci_cd, vulnerability_management, testing],
+     description: "The entity performs ongoing and/or separate evaluations (e.g. automated security scanning, tests, audits) to verify controls are operating.",
+     detection: "Looks for CI pipelines, security scanning steps and automated tests."}
+  - {ref: CC4.2, category: "Security — Monitoring Activities", title: Communication of control deficiencies, assessability: requires_human_evidence, evidence_tags: [incident_response],
+     description: "Control deficiencies are evaluated and communicated to those responsible for corrective action in a timely manner."}
+  # ---------------- CC5 Control activities ----------------
+  - {ref: CC5.1, category: "Security — Control Activities", title: Control activities mitigate risks, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Control activities are selected and developed to reduce risks to acceptable levels."}
+  - {ref: CC5.2, category: "Security — Control Activities", title: General controls over technology, assessability: partial, evidence_tags: [secure_development, configuration, change_management],
+     description: "General technology controls (secure configuration, development and change practices) support the achievement of objectives.",
+     detection: "Insecure configuration and secure-development weaknesses in the repository indicate gaps in technology general controls."}
+  - {ref: CC5.3, category: "Security — Control Activities", title: Policies and procedures deployed, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Control activities are deployed through documented policies and procedures that are put into action."}
+  # ---------------- CC6 Logical and physical access ----------------
+  - {ref: CC6.1, category: "Security — Logical and Physical Access", title: Logical access security, authentication and protection of information assets, assessability: partial,
+     evidence_tags: [authentication, access_control, authorization, secrets, cryptography, encryption_at_rest, session_management, iam],
+     description: "Logical access software, infrastructure and architectures restrict access to information assets: identification and authentication, credential protection, encryption of data and keys.",
+     detection: "Hard-coded credentials, weak password hashing, disabled JWT verification, unauthenticated sensitive routes, weak crypto and missing encryption-at-rest are treated as potential gaps; password hashing libraries, auth middleware and secret managers as evidence.",
+     file_types: [source, config, iac]}
+  - {ref: CC6.2, category: "Security — Logical and Physical Access", title: User registration and de-provisioning, assessability: requires_human_evidence, evidence_tags: [authentication],
+     description: "Users are registered, authorised and removed through a controlled process before credentials are issued."}
+  - {ref: CC6.3, category: "Security — Logical and Physical Access", title: Role-based access and least privilege, assessability: partial,
+     evidence_tags: [authorization, access_control, least_privilege, iam],
+     description: "Access to data and systems is authorised, modified and removed according to roles and the principle of least privilege.",
+     detection: "Wildcard IAM policies, privileged containers and routes lacking authorization checks are potential gaps; RBAC checks are evidence."}
+  - {ref: CC6.4, category: "Security — Logical and Physical Access", title: Physical access restriction, assessability: not_assessable, evidence_tags: [],
+     description: "Physical access to facilities and protected assets is restricted to authorised personnel."}
+  - {ref: CC6.5, category: "Security — Logical and Physical Access", title: Secure disposal of assets, assessability: requires_human_evidence, evidence_tags: [data_protection],
+     description: "Data and software are removed from assets before disposal so they cannot be recovered."}
+  - {ref: CC6.6, category: "Security — Logical and Physical Access", title: Protection against threats from outside system boundaries, assessability: partial,
+     evidence_tags: [network_security, transport_security, security_headers, rate_limiting, cloud_storage],
+     description: "Boundary protections (firewalls, TLS, headers, rate limiting) protect the system against external threats.",
+     detection: "Open security groups, public storage, disabled TLS verification and missing security headers are potential gaps."}
+  - {ref: CC6.7, category: "Security — Logical and Physical Access", title: Protection of data in transit and movement, assessability: partial,
+     evidence_tags: [transport_security, cryptography, data_protection],
+     description: "Transmission, movement and removal of information is restricted and protected (e.g. encryption in transit)."}
+  - {ref: CC6.8, category: "Security — Logical and Physical Access", title: Prevention of unauthorised or malicious software, assessability: partial,
+     evidence_tags: [vulnerability_management, dependency, ci_cd, container_security, deserialization, injection],
+     description: "Controls prevent or detect the introduction of unauthorised or malicious software, including supply-chain controls.",
+     detection: "Remote scripts piped to shells, unpinned/vulnerable dependencies and unsafe deserialisation are potential gaps."}
+  # ---------------- CC7 System operations ----------------
+  - {ref: CC7.1, category: "Security — System Operations", title: Detection of configuration changes and vulnerabilities, assessability: automatic,
+     evidence_tags: [vulnerability_management, dependency, configuration],
+     description: "Detection and monitoring procedures identify configuration changes that introduce vulnerabilities and susceptibility to newly discovered vulnerabilities.",
+     detection: "Known-vulnerable dependencies (OSV), insecure configuration and the presence of dependency-update/scanning automation."}
+  - {ref: CC7.2, category: "Security — System Operations", title: Monitoring for anomalies and security events, assessability: partial,
+     evidence_tags: [logging, monitoring, audit_logging, error_handling],
+     description: "System components are monitored for anomalies indicative of malicious acts, errors or failures, and anomalies are analysed.",
+     detection: "Absence of logging configuration, swallowed exceptions and unlogged authentication events are potential gaps; logging/monitoring integrations are evidence."}
+  - {ref: CC7.3, category: "Security — System Operations", title: Evaluation of security events, assessability: requires_human_evidence, evidence_tags: [incident_response, monitoring],
+     description: "Security events are evaluated to determine whether they are incidents requiring response."}
+  - {ref: CC7.4, category: "Security — System Operations", title: Incident response, assessability: requires_human_evidence, evidence_tags: [incident_response],
+     description: "Identified incidents are responded to through a defined programme to contain, remediate and communicate."}
+  - {ref: CC7.5, category: "Security — System Operations", title: Recovery from incidents, assessability: requires_human_evidence, evidence_tags: [backup, availability],
+     description: "Activities to recover from identified incidents are developed and implemented."}
+  # ---------------- CC8 Change management ----------------
+  - {ref: CC8.1, category: "Security — Change Management", title: Authorised, tested and approved changes, assessability: partial,
+     evidence_tags: [change_management, ci_cd, code_review, testing, dependency],
+     description: "Changes to infrastructure, data, software and procedures are authorised, designed, tested, approved and implemented in a controlled way.",
+     detection: "CI pipelines, CODEOWNERS, tests and lockfiles are evidence; unpinned images/dependencies and risky CI workflows are potential gaps. Branch protection and approval records require human verification."}
+  # ---------------- CC9 Risk mitigation ----------------
+  - {ref: CC9.1, category: "Security — Risk Mitigation", title: Business disruption risk mitigation, assessability: requires_human_evidence, evidence_tags: [backup, availability],
+     description: "Risk mitigation activities for potential business disruptions are identified and developed."}
+  - {ref: CC9.2, category: "Security — Risk Mitigation", title: Vendor and business partner risk, assessability: requires_human_evidence, evidence_tags: [dependency],
+     description: "Risks associated with vendors and business partners are assessed and managed."}
+  # ---------------- Availability ----------------
+  - {ref: A1.1, category: Availability, title: Capacity management, assessability: partial, evidence_tags: [availability, rate_limiting],
+     description: "Processing capacity and usage are monitored and managed to meet availability commitments (resource limits, autoscaling).",
+     detection: "Missing container resource limits are potential gaps; autoscaling and rate limiting are evidence."}
+  - {ref: A1.2, category: Availability, title: Environmental protections, backup and recovery infrastructure, assessability: partial, evidence_tags: [backup, availability],
+     description: "Environmental protections, backup processes and recovery infrastructure are designed, implemented and monitored."}
+  - {ref: A1.3, category: Availability, title: Recovery plan testing, assessability: requires_human_evidence, evidence_tags: [backup],
+     description: "Recovery plan procedures are tested periodically."}
+  # ---------------- Confidentiality ----------------
+  - {ref: C1.1, category: Confidentiality, title: Identification and protection of confidential information, assessability: partial,
+     evidence_tags: [secrets, data_protection, encryption_at_rest, pii, cloud_storage],
+     description: "Confidential information is identified and protected from unauthorised disclosure (encryption, access restriction, no exposure in code or logs).",
+     detection: "Committed secrets, sensitive data in logs, public buckets and disabled encryption are potential gaps."}
+  - {ref: C1.2, category: Confidentiality, title: Disposal of confidential information, assessability: requires_human_evidence, evidence_tags: [data_protection],
+     description: "Confidential information is disposed of when retention requirements end."}
+  # ---------------- Processing integrity ----------------
+  - {ref: PI1.1, category: Processing Integrity, title: Processing specifications, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Relevant, quality information about processing objectives and data specifications is defined and communicated."}
+  - {ref: PI1.2, category: Processing Integrity, title: Complete and accurate inputs, assessability: partial, evidence_tags: [input_validation, injection],
+     description: "System inputs are validated for completeness and accuracy.",
+     detection: "Injection-prone query construction is a potential gap; schema validation libraries are evidence."}
+  - {ref: PI1.3, category: Processing Integrity, title: Complete and accurate processing, assessability: partial, evidence_tags: [testing, error_handling],
+     description: "Processing is complete, accurate and timely; errors are detected and corrected.",
+     detection: "Swallowed exceptions are potential gaps; automated tests are evidence."}
+  - {ref: PI1.4, category: Processing Integrity, title: Complete and accurate outputs, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Outputs are complete, accurate and distributed only to intended parties."}
+  - {ref: PI1.5, category: Processing Integrity, title: Storage of inputs and outputs, assessability: requires_human_evidence, evidence_tags: [backup, data_protection],
+     description: "Stored inputs, in-process items and outputs are complete, accurate and protected."}
+  # ---------------- Privacy ----------------
+  - {ref: P1.1, category: Privacy, title: Privacy notice, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Data subjects are informed about privacy practices."}
+  - {ref: P2.1, category: Privacy, title: Choice and consent, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Choices regarding collection, use and disclosure of personal information are communicated and consent is obtained where required."}
+  - {ref: P3.1, category: Privacy, title: Collection consistent with objectives, assessability: requires_human_evidence, evidence_tags: [pii],
+     description: "Personal information is collected only for identified purposes."}
+  - {ref: P3.2, category: Privacy, title: Explicit consent for sensitive data, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Explicit consent is obtained for collection of sensitive personal information where required."}
+  - {ref: P4.1, category: Privacy, title: Use limited to identified purposes, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Personal information is used only for the purposes identified in the notice."}
+  - {ref: P4.2, category: Privacy, title: Retention of personal information, assessability: partial, evidence_tags: [data_protection],
+     description: "Personal information is retained only as long as needed.",
+     detection: "Data-retention/deletion jobs are evidence; policy and schedules require human verification."}
+  - {ref: P4.3, category: Privacy, title: Disposal of personal information, assessability: partial, evidence_tags: [data_protection],
+     description: "Personal information is securely disposed of."}
+  - {ref: P5.1, category: Privacy, title: Data subject access, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Data subjects can access their personal information."}
+  - {ref: P5.2, category: Privacy, title: Correction of personal information, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Data subjects can request correction of their information."}
+  - {ref: P6.1, category: Privacy, title: Disclosure to third parties, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Personal information is disclosed to third parties only for identified purposes and with consent."}
+  - {ref: P6.2, category: Privacy, title: Record of disclosures, assessability: requires_human_evidence, evidence_tags: [audit_logging],
+     description: "Authorised disclosures are recorded."}
+  - {ref: P6.3, category: Privacy, title: Record of unauthorised disclosures, assessability: requires_human_evidence, evidence_tags: [incident_response],
+     description: "Detected or reported unauthorised disclosures are recorded."}
+  - {ref: P6.4, category: Privacy, title: Third-party privacy commitments, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Privacy commitments are obtained from vendors with access to personal information."}
+  - {ref: P6.5, category: Privacy, title: Notification by third parties, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Vendors notify the entity of unauthorised disclosures."}
+  - {ref: P6.6, category: Privacy, title: Breach notification, assessability: requires_human_evidence, evidence_tags: [incident_response],
+     description: "Affected data subjects and regulators are notified of breaches as required."}
+  - {ref: P6.7, category: Privacy, title: Accounting of disclosures, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Data subjects can obtain an accounting of disclosures of their information."}
+  - {ref: P7.1, category: Privacy, title: Data quality, assessability: requires_human_evidence, evidence_tags: [input_validation],
+     description: "Personal information is accurate, complete and relevant."}
+  - {ref: P8.1, category: Privacy, title: Privacy inquiries and complaints, assessability: requires_human_evidence, evidence_tags: [],
+     description: "Privacy inquiries, complaints and disputes are handled and monitored."}

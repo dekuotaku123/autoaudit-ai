@@ -1,0 +1,150 @@
+# ISO/IEC 27001:2022 — Annex A reference controls
+#
+# ISO/IEC 27001 and 27002 are copyrighted by ISO/IEC. This file contains ONLY control
+# numbers (A.5.1 ... A.8.34), short paraphrased titles and original one-line summaries written
+# for AutoAudit.AI to enable mapping. It is not a substitute for the standard, which must be
+# obtained from ISO (https://www.iso.org/standard/27001) or a national standards body.
+framework:
+  id: iso27001
+  name: ISO 27001
+  full_name: ISO/IEC 27001:2022 Annex A
+  version: "2022"
+  source_url: https://www.iso.org/standard/27001
+  attribution: >-
+    Control numbering follows ISO/IEC 27001:2022 Annex A. Titles are abbreviated paraphrases and descriptions are
+    original summaries; the copyrighted standard text is not reproduced.
+  disclaimer: >-
+    ISO/IEC 27001 certification requires an accredited certification body to audit the organisation's ISMS.
+    Repository analysis cannot establish conformity.
+
+controls:
+  # ============ A.5 Organizational controls ============
+  - {ref: A.5.1, category: Organizational, title: Information security policies, assessability: requires_human_evidence, evidence_tags: [], description: "A management-approved security policy and topic-specific policies exist, are communicated and reviewed."}
+  - {ref: A.5.2, category: Organizational, title: Security roles and responsibilities, assessability: requires_human_evidence, evidence_tags: [], description: "Security roles and responsibilities are defined and allocated."}
+  - {ref: A.5.3, category: Organizational, title: Segregation of duties, assessability: requires_human_evidence, evidence_tags: [code_review], description: "Conflicting duties and areas of responsibility are separated."}
+  - {ref: A.5.4, category: Organizational, title: Management responsibilities, assessability: requires_human_evidence, evidence_tags: [], description: "Management requires personnel to apply security in line with policy."}
+  - {ref: A.5.5, category: Organizational, title: Contact with authorities, assessability: requires_human_evidence, evidence_tags: [], description: "Contact with relevant authorities is established and maintained."}
+  - {ref: A.5.6, category: Organizational, title: Contact with special interest groups, assessability: requires_human_evidence, evidence_tags: [], description: "Contact with security forums and professional associations is maintained."}
+  - {ref: A.5.7, category: Organizational, title: Threat intelligence, assessability: requires_human_evidence, evidence_tags: [vulnerability_management], description: "Information about threats is collected and analysed."}
+  - {ref: A.5.8, category: Organizational, title: Security in project management, assessability: requires_human_evidence, evidence_tags: [], description: "Security is integrated into project management."}
+  - {ref: A.5.9, category: Organizational, title: Inventory of information and assets, assessability: requires_human_evidence, evidence_tags: [dependency], description: "An inventory of information and associated assets, with owners, is maintained."}
+  - {ref: A.5.10, category: Organizational, title: Acceptable use of information and assets, assessability: requires_human_evidence, evidence_tags: [], description: "Rules for acceptable use and handling of information are documented and implemented."}
+  - {ref: A.5.11, category: Organizational, title: Return of assets, assessability: not_assessable, evidence_tags: [], description: "Personnel return organisational assets on change or termination."}
+  - {ref: A.5.12, category: Organizational, title: Classification of information, assessability: requires_human_evidence, evidence_tags: [], description: "Information is classified according to security needs."}
+  - {ref: A.5.13, category: Organizational, title: Labelling of information, assessability: requires_human_evidence, evidence_tags: [], description: "Procedures for labelling information are implemented."}
+  - {ref: A.5.14, category: Organizational, title: Information transfer, assessability: partial, evidence_tags: [transport_security, data_protection], description: "Rules and agreements protect information transferred within and outside the organisation.",
+     detection: "Cleartext endpoints and disabled TLS verification are potential gaps."}
+  - {ref: A.5.15, category: Organizational, title: Access control, assessability: partial, evidence_tags: [access_control, authorization, iam, least_privilege], description: "Rules to control physical and logical access are established based on business and security requirements.",
+     detection: "Wildcard IAM, permissive CORS and unauthenticated sensitive routes are potential gaps."}
+  - {ref: A.5.16, category: Organizational, title: Identity management, assessability: requires_human_evidence, evidence_tags: [authentication], description: "The full life cycle of identities is managed."}
+  - {ref: A.5.17, category: Organizational, title: Authentication information, assessability: partial, evidence_tags: [secrets, authentication, cryptography], description: "Allocation and management of authentication information (passwords, keys, tokens) is controlled.",
+     detection: "Committed credentials and weak password storage are potential gaps; secret managers and password KDFs are evidence."}
+  - {ref: A.5.18, category: Organizational, title: Access rights, assessability: requires_human_evidence, evidence_tags: [authorization], description: "Access rights are provisioned, reviewed, modified and removed per policy."}
+  - {ref: A.5.19, category: Organizational, title: Security in supplier relationships, assessability: requires_human_evidence, evidence_tags: [dependency], description: "Risks from suppliers' products and services are managed."}
+  - {ref: A.5.20, category: Organizational, title: Security within supplier agreements, assessability: not_assessable, evidence_tags: [], description: "Security requirements are agreed with each supplier."}
+  - {ref: A.5.21, category: Organizational, title: ICT supply chain security, assessability: partial, evidence_tags: [dependency, vulnerability_management, ci_cd], description: "Risks in the ICT product and service supply chain are managed.",
+     detection: "Vulnerable/unpinned dependencies, missing lockfiles, unpinned base images and remote scripts piped to shells are potential gaps."}
+  - {ref: A.5.22, category: Organizational, title: Monitoring and review of supplier services, assessability: requires_human_evidence, evidence_tags: [], description: "Supplier security practices and service delivery are monitored and reviewed."}
+  - {ref: A.5.23, category: Organizational, title: Security for use of cloud services, assessability: partial, evidence_tags: [cloud_storage, iam, encryption_at_rest, network_security], description: "Acquisition, use and exit from cloud services follow security requirements.",
+     detection: "Public buckets, disabled encryption, open security groups and wildcard IAM in IaC are potential gaps."}
+  - {ref: A.5.24, category: Organizational, title: Incident management planning, assessability: requires_human_evidence, evidence_tags: [incident_response], description: "Incident management processes, roles and responsibilities are planned and prepared."}
+  - {ref: A.5.25, category: Organizational, title: Assessment of security events, assessability: requires_human_evidence, evidence_tags: [monitoring], description: "Security events are assessed to decide whether they are incidents."}
+  - {ref: A.5.26, category: Organizational, title: Response to incidents, assessability: requires_human_evidence, evidence_tags: [incident_response], description: "Incidents are responded to according to documented procedures."}
+  - {ref: A.5.27, category: Organizational, title: Learning from incidents, assessability: requires_human_evidence, evidence_tags: [], description: "Knowledge from incidents is used to strengthen controls."}
+  - {ref: A.5.28, category: Organizational, title: Collection of evidence, assessability: partial, evidence_tags: [audit_logging, logging], description: "Procedures exist to identify, collect and preserve evidence related to security events.",
+     detection: "Applications that do not produce audit records limit evidence collection."}
+  - {ref: A.5.29, category: Organizational, title: Security during disruption, assessability: requires_human_evidence, evidence_tags: [availability], description: "Security is maintained at an appropriate level during disruption."}
+  - {ref: A.5.30, category: Organizational, title: ICT readiness for business continuity, assessability: partial, evidence_tags: [backup, availability], description: "ICT readiness is planned, implemented and tested against continuity objectives.",
+     detection: "Backups, redundancy and health checks in infrastructure code are evidence."}
+  - {ref: A.5.31, category: Organizational, title: Legal, regulatory and contractual requirements, assessability: requires_human_evidence, evidence_tags: [], description: "Applicable legal, statutory, regulatory and contractual requirements are identified and met."}
+  - {ref: A.5.32, category: Organizational, title: Intellectual property rights, assessability: requires_human_evidence, evidence_tags: [dependency], description: "Procedures protect intellectual property rights (including licence compliance)."}
+  - {ref: A.5.33, category: Organizational, title: Protection of records, assessability: requires_human_evidence, evidence_tags: [audit_logging], description: "Records are protected from loss, destruction, falsification and unauthorised access."}
+  - {ref: A.5.34, category: Organizational, title: Privacy and protection of PII, assessability: partial, evidence_tags: [pii, data_protection, encryption_at_rest], description: "Requirements for preserving privacy and protecting PII are identified and met.",
+     detection: "PII in source or logs and disabled encryption are potential gaps."}
+  - {ref: A.5.35, category: Organizational, title: Independent review of information security, assessability: requires_human_evidence, evidence_tags: [], description: "The approach to managing security is independently reviewed."}
+  - {ref: A.5.36, category: Organizational, title: Compliance with security policies and standards, assessability: requires_human_evidence, evidence_tags: [], description: "Compliance with security policies and standards is regularly reviewed."}
+  - {ref: A.5.37, category: Organizational, title: Documented operating procedures, assessability: requires_human_evidence, evidence_tags: [], description: "Operating procedures are documented and available."}
+  # ============ A.6 People controls ============
+  - {ref: A.6.1, category: People, title: Screening, assessability: not_assessable, evidence_tags: [], description: "Background verification of candidates."}
+  - {ref: A.6.2, category: People, title: Terms and conditions of employment, assessability: not_assessable, evidence_tags: [], description: "Employment agreements state security responsibilities."}
+  - {ref: A.6.3, category: People, title: Awareness, education and training, assessability: not_assessable, evidence_tags: [], description: "Personnel receive security awareness and training."}
+  - {ref: A.6.4, category: People, title: Disciplinary process, assessability: not_assessable, evidence_tags: [], description: "A disciplinary process addresses policy violations."}
+  - {ref: A.6.5, category: People, title: Responsibilities after termination or change, assessability: not_assessable, evidence_tags: [], description: "Security duties that remain valid after termination are enforced."}
+  - {ref: A.6.6, category: People, title: Confidentiality agreements, assessability: not_assessable, evidence_tags: [], description: "Confidentiality or non-disclosure agreements are in place."}
+  - {ref: A.6.7, category: People, title: Remote working, assessability: requires_human_evidence, evidence_tags: [], description: "Security measures protect information accessed or processed remotely."}
+  - {ref: A.6.8, category: People, title: Security event reporting, assessability: requires_human_evidence, evidence_tags: [incident_response], description: "Personnel can report observed or suspected security events."}
+  # ============ A.7 Physical controls ============
+  - {ref: A.7.1, category: Physical, title: Physical security perimeters, assessability: not_assessable, evidence_tags: [], description: "Perimeters protect areas containing information assets."}
+  - {ref: A.7.2, category: Physical, title: Physical entry, assessability: not_assessable, evidence_tags: [], description: "Secure areas are protected by entry controls."}
+  - {ref: A.7.3, category: Physical, title: Securing offices, rooms and facilities, assessability: not_assessable, evidence_tags: [], description: "Physical security for offices and facilities is designed and implemented."}
+  - {ref: A.7.4, category: Physical, title: Physical security monitoring, assessability: not_assessable, evidence_tags: [], description: "Premises are monitored for unauthorised physical access."}
+  - {ref: A.7.5, category: Physical, title: Protection against environmental threats, assessability: not_assessable, evidence_tags: [], description: "Protection against natural disasters and physical threats."}
+  - {ref: A.7.6, category: Physical, title: Working in secure areas, assessability: not_assessable, evidence_tags: [], description: "Measures for working in secure areas."}
+  - {ref: A.7.7, category: Physical, title: Clear desk and clear screen, assessability: not_assessable, evidence_tags: [], description: "Clear desk and clear screen rules are enforced."}
+  - {ref: A.7.8, category: Physical, title: Equipment siting and protection, assessability: not_assessable, evidence_tags: [], description: "Equipment is sited securely and protected."}
+  - {ref: A.7.9, category: Physical, title: Security of assets off-premises, assessability: not_assessable, evidence_tags: [], description: "Off-site assets are protected."}
+  - {ref: A.7.10, category: Physical, title: Storage media, assessability: not_assessable, evidence_tags: [], description: "Storage media are managed through their life cycle."}
+  - {ref: A.7.11, category: Physical, title: Supporting utilities, assessability: not_assessable, evidence_tags: [], description: "Facilities are protected from utility failures."}
+  - {ref: A.7.12, category: Physical, title: Cabling security, assessability: not_assessable, evidence_tags: [], description: "Power and data cables are protected."}
+  - {ref: A.7.13, category: Physical, title: Equipment maintenance, assessability: not_assessable, evidence_tags: [], description: "Equipment is maintained correctly."}
+  - {ref: A.7.14, category: Physical, title: Secure disposal or re-use of equipment, assessability: not_assessable, evidence_tags: [], description: "Data is removed before equipment disposal or re-use."}
+  # ============ A.8 Technological controls ============
+  - {ref: A.8.1, category: Technological, title: User endpoint devices, assessability: not_assessable, evidence_tags: [], description: "Information on user endpoint devices is protected."}
+  - {ref: A.8.2, category: Technological, title: Privileged access rights, assessability: partial, evidence_tags: [least_privilege, iam, container_security, kubernetes], description: "Allocation and use of privileged access is restricted and managed.",
+     detection: "Wildcard IAM, privileged containers, root containers and Docker-socket mounts are potential gaps."}
+  - {ref: A.8.3, category: Technological, title: Information access restriction, assessability: partial, evidence_tags: [access_control, authorization, cloud_storage], description: "Access to information and application functions is restricted per access policy.",
+     detection: "Unauthenticated sensitive routes, public buckets and permissive CORS are potential gaps."}
+  - {ref: A.8.4, category: Technological, title: Access to source code, assessability: partial, evidence_tags: [code_review, secrets], description: "Read and write access to source code, tools and libraries is managed.",
+     detection: "CODEOWNERS is evidence; secrets committed to source code are potential gaps. Repository permissions require human verification."}
+  - {ref: A.8.5, category: Technological, title: Secure authentication, assessability: automatic, evidence_tags: [authentication, session_management, cryptography], description: "Secure authentication technologies and procedures are implemented.",
+     detection: "Weak password hashing, plaintext comparison, disabled JWT verification, insecure randomness and insecure cookies are potential gaps."}
+  - {ref: A.8.6, category: Technological, title: Capacity management, assessability: partial, evidence_tags: [availability, rate_limiting], description: "Resource use is monitored and adjusted to current and expected capacity requirements.",
+     detection: "Missing container resource limits are potential gaps; autoscaling and rate limiting are evidence."}
+  - {ref: A.8.7, category: Technological, title: Protection against malware, assessability: requires_human_evidence, evidence_tags: [], description: "Protection against malware is implemented and supported by user awareness."}
+  - {ref: A.8.8, category: Technological, title: Management of technical vulnerabilities, assessability: automatic, evidence_tags: [vulnerability_management, dependency], description: "Information about technical vulnerabilities is obtained, exposure evaluated and measures taken.",
+     detection: "Known-vulnerable dependency versions (OSV), unpinned dependencies and absence of update tooling."}
+  - {ref: A.8.9, category: Technological, title: Configuration management, assessability: partial, evidence_tags: [configuration, debug, container_security, kubernetes], description: "Security configurations of hardware, software, services and networks are established, documented and monitored.",
+     detection: "Debug mode, permissive CORS, insecure container and Kubernetes settings are potential gaps."}
+  - {ref: A.8.10, category: Technological, title: Information deletion, assessability: partial, evidence_tags: [data_protection], description: "Information is deleted when no longer required.",
+     detection: "Retention/deletion routines are evidence; deletion policy requires human verification."}
+  - {ref: A.8.11, category: Technological, title: Data masking, assessability: partial, evidence_tags: [pii, data_protection, logging], description: "Data masking is used in line with access control policy and legal requirements.",
+     detection: "Sensitive values written to logs and PII in source are potential gaps."}
+  - {ref: A.8.12, category: Technological, title: Data leakage prevention, assessability: partial, evidence_tags: [secrets, data_protection, cloud_storage, error_handling], description: "Measures prevent leakage of sensitive information from systems and networks.",
+     detection: "Committed secrets, public storage, verbose error responses and sensitive logs are potential gaps."}
+  - {ref: A.8.13, category: Technological, title: Information backup, assessability: partial, evidence_tags: [backup], description: "Backup copies of information, software and systems are maintained and tested.",
+     detection: "Backup retention configuration in IaC is evidence; restore testing requires human verification."}
+  - {ref: A.8.14, category: Technological, title: Redundancy of processing facilities, assessability: partial, evidence_tags: [availability], description: "Processing facilities have sufficient redundancy for availability requirements.",
+     detection: "Multi-AZ, replica counts and autoscaling in IaC are evidence."}
+  - {ref: A.8.15, category: Technological, title: Logging, assessability: automatic, evidence_tags: [logging, audit_logging], description: "Logs recording activities, exceptions, faults and relevant events are produced, stored, protected and analysed.",
+     detection: "Missing logging configuration, unlogged authentication events, swallowed exceptions, disabled cloud logging and secrets in logs."}
+  - {ref: A.8.16, category: Technological, title: Monitoring activities, assessability: partial, evidence_tags: [monitoring, logging], description: "Networks, systems and applications are monitored for anomalous behaviour.",
+     detection: "Monitoring/error-tracking integrations and health checks are evidence."}
+  - {ref: A.8.17, category: Technological, title: Clock synchronization, assessability: not_assessable, evidence_tags: [], description: "Clocks of systems are synchronised to approved time sources."}
+  - {ref: A.8.18, category: Technological, title: Use of privileged utility programs, assessability: partial, evidence_tags: [container_security, least_privilege], description: "Use of utilities that can override system and application controls is restricted.",
+     detection: "Privileged containers, host namespaces and Docker-socket mounts are potential gaps."}
+  - {ref: A.8.19, category: Technological, title: Installation of software on operational systems, assessability: partial, evidence_tags: [change_management, container_security, ci_cd], description: "Installation of software on operational systems is managed securely.",
+     detection: "Unpinned base images and remote scripts executed during builds are potential gaps."}
+  - {ref: A.8.20, category: Technological, title: Networks security, assessability: partial, evidence_tags: [network_security], description: "Networks and network devices are secured, managed and controlled.",
+     detection: "Security groups open to the internet, host networking and publicly published data-store ports are potential gaps."}
+  - {ref: A.8.21, category: Technological, title: Security of network services, assessability: partial, evidence_tags: [transport_security, network_security], description: "Security mechanisms and service levels of network services are identified and implemented."}
+  - {ref: A.8.22, category: Technological, title: Segregation of networks, assessability: partial, evidence_tags: [network_security], description: "Groups of services, users and systems are segregated in networks.",
+     detection: "NetworkPolicies and private subnets are evidence; publicly accessible databases are potential gaps."}
+  - {ref: A.8.23, category: Technological, title: Web filtering, assessability: not_assessable, evidence_tags: [], description: "Access to external websites is managed to reduce exposure to malicious content."}
+  - {ref: A.8.24, category: Technological, title: Use of cryptography, assessability: automatic, evidence_tags: [cryptography, encryption_at_rest, transport_security], description: "Rules for effective use of cryptography, including key management, are defined and implemented.",
+     detection: "Broken hash algorithms, disabled TLS verification, disabled encryption at rest and committed private keys."}
+  - {ref: A.8.25, category: Technological, title: Secure development life cycle, assessability: partial, evidence_tags: [secure_development, ci_cd, testing, code_review], description: "Rules for secure development of software and systems are established and applied.",
+     detection: "CI security scanning, tests and code ownership are evidence; insecure coding patterns are potential gaps."}
+  - {ref: A.8.26, category: Technological, title: Application security requirements, assessability: partial, evidence_tags: [input_validation, authentication, security_headers], description: "Security requirements are identified and approved when developing or acquiring applications."}
+  - {ref: A.8.27, category: Technological, title: Secure system architecture and engineering principles, assessability: partial, evidence_tags: [least_privilege, network_security, configuration], description: "Principles for engineering secure systems are established and applied."}
+  - {ref: A.8.28, category: Technological, title: Secure coding, assessability: automatic, evidence_tags: [injection, deserialization, input_validation, secure_development, error_handling], description: "Secure coding principles are applied to software development.",
+     detection: "SQL/command/code injection, unsafe deserialisation, verbose errors and other insecure coding patterns (custom rules, Bandit, Semgrep)."}
+  - {ref: A.8.29, category: Technological, title: Security testing in development and acceptance, assessability: partial, evidence_tags: [testing, ci_cd, vulnerability_management], description: "Security testing processes are defined and implemented in the development life cycle.",
+     detection: "Security scanners and tests running in CI are evidence."}
+  - {ref: A.8.30, category: Technological, title: Outsourced development, assessability: requires_human_evidence, evidence_tags: [], description: "Outsourced system development is directed, monitored and reviewed."}
+  - {ref: A.8.31, category: Technological, title: Separation of development, test and production environments, assessability: partial, evidence_tags: [configuration, debug], description: "Development, testing and production environments are separated and secured.",
+     detection: "Debug settings and environment-specific configuration hard-coded in source are potential gaps."}
+  - {ref: A.8.32, category: Technological, title: Change management, assessability: partial, evidence_tags: [change_management, ci_cd, code_review], description: "Changes to information processing facilities and systems follow change management procedures.",
+     detection: "CI, CODEOWNERS and lockfiles are evidence; approval records require human verification."}
+  - {ref: A.8.33, category: Technological, title: Test information, assessability: partial, evidence_tags: [pii, test_code], description: "Test information is appropriately selected, protected and managed.",
+     detection: "Real-looking personal data or secrets in test fixtures are potential gaps."}
+  - {ref: A.8.34, category: Technological, title: Protection of systems during audit testing, assessability: requires_human_evidence, evidence_tags: [], description: "Audit tests on operational systems are planned and agreed."}

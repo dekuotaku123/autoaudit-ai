@@ -1,0 +1,112 @@
+# AutoAudit.AI — local / single-host deployment.
+#   cp .env.example .env   (set SECRET_KEY, optionally GEMINI_API_KEY)
+#   docker compose up -d --build
+#   open http://localhost:8080
+name: autoaudit
+
+x-backend-env: &backend-env
+  APP_ENV: ${APP_ENV:-development}
+  SECRET_KEY: ${SECRET_KEY:-dev-only-insecure-secret-change-me-0000000000}
+  DATABASE_URL: postgresql+psycopg://autoaudit:${POSTGRES_PASSWORD:-autoaudit-local-dev}@db:5432/autoaudit
+  REDIS_URL: redis://redis:6379/0
+  GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+  GEMINI_MODEL: ${GEMINI_MODEL:-gemini-2.5-flash}
+  GEMINI_EMBEDDING_MODEL: ${GEMINI_EMBEDDING_MODEL:-gemini-embedding-001}
+  LLM_PROVIDER: ${LLM_PROVIDER:-gemini}
+  CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://localhost:5173}
+  FRONTEND_URL: ${FRONTEND_URL:-http://localhost:8080}
+  GITHUB_CLIENT_ID: ${GITHUB_CLIENT_ID:-}
+  GITHUB_CLIENT_SECRET: ${GITHUB_CLIENT_SECRET:-}
+  GITHUB_OAUTH_REDIRECT_URL: ${GITHUB_OAUTH_REDIRECT_URL:-http://localhost:8080/api/github/callback}
+  OSV_ENABLED: ${OSV_ENABLED:-true}
+  DEMO_MODE: ${DEMO_MODE:-false}
+  ALLOW_REGISTRATION: ${ALLOW_REGISTRATION:-true}
+  LOG_LEVEL: ${LOG_LEVEL:-INFO}
+  WORKSPACE_DIR: /data/workspaces
+  UPLOAD_DIR: /data/uploads
+
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: autoaudit
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-autoaudit-local-dev}
+      POSTGRES_DB: autoaudit
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "127.0.0.1:${DB_HOST_PORT:-5433}:5432"   # loopback only (development convenience)
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U autoaudit -d autoaudit"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    deploy:
+      resources:
+        limits: {memory: 1g}
+
+  redis:
+    image: redis:7.4-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--save", "", "--appendonly", "no", "--maxmemory", "256mb", "--maxmemory-policy", "allkeys-lru"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    deploy:
+      resources:
+        limits: {memory: 320m}
+
+  api:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    image: autoaudit-backend:latest
+    restart: unless-stopped
+    environment: *backend-env
+    volumes:
+      - workspaces:/data
+    depends_on:
+      db: {condition: service_healthy}
+      redis: {condition: service_healthy}
+    expose: ["8000"]
+    deploy:
+      resources:
+        limits: {memory: 1g}
+
+  worker:
+    image: autoaudit-backend:latest
+    restart: unless-stopped
+    command: ["celery", "-A", "app.workers.celery_app", "worker", "--loglevel=INFO", "--concurrency=${WORKER_CONCURRENCY:-2}", "-Q", "audits", "--max-tasks-per-child=20"]
+    environment: *backend-env
+    volumes:
+      - workspaces:/data
+    depends_on:
+      api: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD-SHELL", "celery -A app.workers.celery_app inspect ping -d celery@$$HOSTNAME --timeout 5 | grep -q pong"]
+      interval: 30s
+      timeout: 15s
+      retries: 3
+    deploy:
+      resources:
+        limits: {memory: 2g}
+
+  web:
+    build:
+      context: ./frontend
+    image: autoaudit-frontend:latest
+    restart: unless-stopped
+    depends_on:
+      api: {condition: service_healthy}
+    ports:
+      - "${WEB_BIND:-127.0.0.1}:${WEB_PORT:-8080}:8080"
+    deploy:
+      resources:
+        limits: {memory: 128m}
+
+volumes:
+  pgdata:
+  workspaces:

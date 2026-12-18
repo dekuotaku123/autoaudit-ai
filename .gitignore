@@ -1,0 +1,30 @@
+# Local secrets / config (the sample repo's dummy .env is intentionally tracked)
+/.env
+/.env.*
+!/.env.example
+
+# Local run output (contains session tokens, reports, test logs)
+/.cli-out/
+
+# Python
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+
+# Node / frontend
+node_modules/
+frontend/dist/
+
+# E2E artefacts
+docs/_e2e-*
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+frontend/*.tsbuildinfo

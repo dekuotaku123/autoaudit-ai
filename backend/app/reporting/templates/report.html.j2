@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AutoAudit.AI report — {{ es.repository }}</title>
+<style>
+  :root { --fg:#0f172a; --muted:#64748b; --line:#e2e8f0; --bg:#f8fafc; --crit:#b91c1c; --high:#ea580c; --med:#ca8a04; --low:#2563eb; --info:#64748b; }
+  * { box-sizing: border-box; }
+  body { font: 14px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--fg); margin: 0; background: #fff; }
+  main { max-width: 1100px; margin: 0 auto; padding: 40px 32px 80px; }
+  h1 { font-size: 26px; margin: 0 0 4px; } h2 { font-size: 19px; margin: 40px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+  h3 { font-size: 15px; margin: 0 0 6px; }
+  .muted { color: var(--muted); } .small { font-size: 12px; }
+  .disclaimer { background: #fffbeb; border: 1px solid #fde68a; border-radius: 8px; padding: 12px 14px; margin: 18px 0; font-size: 13px; }
+  .grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; }
+  .stat { border: 1px solid var(--line); border-radius: 8px; padding: 12px; } .stat b { display: block; font-size: 22px; }
+  table { width: 100%; border-collapse: collapse; margin: 8px 0 16px; font-size: 13px; }
+  th, td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { background: var(--bg); font-weight: 600; }
+  .sev { display: inline-block; padding: 1px 8px; border-radius: 999px; font-size: 11px; font-weight: 600; color: #fff; text-transform: uppercase; }
+  .sev-critical { background: var(--crit); } .sev-high { background: var(--high); } .sev-medium { background: var(--med); } .sev-low { background: var(--low); } .sev-info { background: var(--info); }
+  .status { font-size: 12px; padding: 1px 6px; border-radius: 4px; background: var(--bg); border: 1px solid var(--line); }
+  .finding { border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; margin: 12px 0; page-break-inside: avoid; }
+  pre { background: #0f172a; color: #e2e8f0; padding: 10px 12px; border-radius: 6px; overflow-x: auto; font-size: 12px; line-height: 1.45; }
+  code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .kv { display: grid; grid-template-columns: 140px 1fr; gap: 2px 12px; font-size: 13px; }
+</style>
+</head>
+<body>
+<main>
+  <p class="muted small">AutoAudit.AI {{ report.tool.version }} · report schema {{ report.schema_version }} · generated {{ report.generated_at }}</p>
+  <h1>Compliance audit report: {{ es.repository }}</h1>
+  <p class="muted">Commit <code>{{ es.commit_sha or "n/a" }}</code>{% if es.branch %} · branch <code>{{ es.branch }}</code>{% endif %} · frameworks: {{ es.frameworks | join(", ") }} · analysis mode: {{ report.audit.analysis_mode }}</p>
+  <div class="disclaimer"><b>Important:</b> {{ report.disclaimer }}</div>
+
+  <h2>Executive summary</h2>
+  <div class="grid">
+    <div class="stat"><span class="muted small">Total findings</span><b>{{ es.total_findings }}</b></div>
+    <div class="stat"><span class="muted small">Critical</span><b style="color:var(--crit)">{{ es.critical }}</b></div>
+    <div class="stat"><span class="muted small">High</span><b style="color:var(--high)">{{ es.high }}</b></div>
+    <div class="stat"><span class="muted small">Medium</span><b style="color:var(--med)">{{ es.medium }}</b></div>
+    <div class="stat"><span class="muted small">Low / info</span><b style="color:var(--low)">{{ es.low }} / {{ es.info }}</b></div>
+  </div>
+  <p class="small muted">{{ es.suppressed_or_rejected }} suppressed or rejected finding(s) are excluded from totals. {{ es.requires_human_review }} finding(s) are flagged for human review.</p>
+  <h3>Assessment limitations</h3>
+  <ul class="small">{% for l in es.assessment_limitations %}<li>{{ l }}</li>{% endfor %}</ul>
+
+  <h2>Framework summary</h2>
+  <table>
+    <tr><th>Framework</th><th>Controls</th><th>Auto/partial assessable</th><th>Potentially non-compliant</th><th>Evidence of implementation</th><th>Requires human verification</th><th>Not assessable</th><th>Evidence coverage</th></tr>
+    {% for fw in report.frameworks %}
+    <tr><td><b>{{ fw.name }}</b><br><span class="small muted">{{ fw.version }}</span></td>
+      <td>{{ fw.coverage.total_controls }}</td><td>{{ fw.controls_assessed }} ({{ fw.coverage.automated_coverage_pct }}%)</td>
+      <td>{{ fw.controls_with_findings }}</td><td>{{ fw.coverage.evidence_of_implementation }}</td>
+      <td>{{ fw.controls_requiring_human_verification }}</td><td>{{ fw.controls_not_assessable }}</td><td>{{ fw.coverage.evidence_coverage_pct }}%</td></tr>
+    {% endfor %}
+  </table>
+  {% if report.frameworks %}<p class="small muted"><b>Coverage definitions.</b> {{ report.frameworks[0].coverage.definitions.automated_coverage_pct }} {{ report.frameworks[0].coverage.definitions.evidence_coverage_pct }}</p>{% endif %}
+
+  <h2>Remediation priorities</h2>
+  <p class="small muted">{{ report.remediation_plan.model.description }}</p>
+  {% for tier, label in [("fix_now","Fix now"),("plan","Plan"),("backlog","Backlog")] %}
+    {% set items = report.remediation_plan.tiers[tier] %}
+    <h3>{{ label }} ({{ items | length }})</h3>
+    {% if items %}<table><tr><th>ID</th><th>Severity</th><th>Finding</th><th>Location</th></tr>
+      {% for i in items[:40] %}<tr><td>{{ i.id }}</td><td><span class="sev sev-{{ i.severity }}">{{ i.severity }}</span></td><td>{{ i.title }}</td><td><code>{{ i.file_path or "" }}{% if i.start_line %}:{{ i.start_line }}{% endif %}</code></td></tr>{% endfor %}
+    </table>{% if items|length > 40 %}<p class="small muted">… {{ items|length - 40 }} more</p>{% endif %}{% endif %}
+  {% endfor %}
+
+  <h2>Control assessments</h2>
+  {% for fw in report.frameworks %}
+  <h3>{{ fw.name }}</h3>
+  <table>
+    <tr><th style="width:120px">Control</th><th>Title</th><th style="width:150px">Status</th><th>Rationale</th></tr>
+    {% for c in report.control_assessments if c.framework == fw.id and c.assessability in ("automatic", "partial") %}
+    <tr><td><code>{{ c.ref }}</code></td><td>{{ c.title }}<br><span class="small muted">{{ c.assessability }}</span></td>
+      <td><span class="status">{{ c.status | replace("_", " ") }}</span></td><td class="small">{{ c.rationale }}{% if c.finding_ids %}<br><span class="muted">Findings: {{ c.finding_ids[:12] | join(", ") }}{% if c.finding_ids|length > 12 %} …{% endif %}</span>{% endif %}</td></tr>
+    {% endfor %}
+  </table>
+  <p class="small muted">{{ fw.coverage.requires_human_evidence }} control(s) require human evidence and {{ fw.coverage.not_assessable }} are not assessable from repository contents; see the JSON export for the full list.</p>
+  {% endfor %}
+
+  <h2>Detailed findings</h2>
+  {% for f in report.findings if not f.suppressed %}
+  <div class="finding">
+    <h3><span class="sev sev-{{ f.severity }}">{{ f.severity }}</span> {{ f.id }} · {{ f.title }}</h3>
+    <div class="kv">
+      <span class="muted">Location</span><span><code>{{ f.file_path or "repository" }}{% if f.start_line %}:{{ f.start_line }}{% if f.end_line and f.end_line != f.start_line %}-{{ f.end_line }}{% endif %}{% endif %}</code></span>
+      <span class="muted">Rule / source</span><span>{{ f.rule_id }} · {{ f.sources | join(", ") }} · confidence {{ f.confidence }}</span>
+      <span class="muted">Validation</span><span>{{ f.validation_status | replace("_"," ") }}{% if f.requires_human_review %} · needs human review{% endif %}</span>
+      <span class="muted">Controls</span><span>{% for c in f.controls %}{{ c.framework | upper }} {{ c.ref }}{% if not loop.last %}, {% endif %}{% else %}—{% endfor %}</span>
+      {% if f.cwe %}<span class="muted">CWE</span><span>{{ f.cwe }}</span>{% endif %}
+    </div>
+    <p>{{ f.description }}</p>
+    {% if f.evidence_snippet %}<pre><code>{{ f.evidence_snippet }}</code></pre>{% endif %}
+    {% if f.impact %}<p><b>Potential impact.</b> {{ f.impact }}</p>{% endif %}
+    <p><b>Reasoning.</b> {{ f.reasoning }}</p>
+    <p><b>Remediation.</b> {{ f.remediation }}</p>
+  </div>
+  {% endfor %}
+
+  <h2>Scanner execution</h2>
+  <table><tr><th>Scanner</th><th>Status</th><th>Version</th><th>Raw results</th><th>Duration</th><th>Note</th></tr>
+  {% for s in report.scanners %}<tr><td>{{ s.scanner }}</td><td>{{ s.status }}</td><td>{{ s.version or "" }}</td><td>{{ s.issue_count }}</td><td>{{ s.duration_ms }} ms</td><td class="small">{{ s.error or "" }}</td></tr>{% endfor %}
+  </table>
+  {% if report.security_events %}<h3>Security events</h3><ul class="small">{% for e in report.security_events %}<li>{{ e.type }} {{ e.file_path or e.control_id or "" }}{% if e.start_line %}:{{ e.start_line }}{% endif %}</li>{% endfor %}</ul>{% endif %}
+</main>
+</body>
+</html>
