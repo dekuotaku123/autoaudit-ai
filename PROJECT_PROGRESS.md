@@ -27,7 +27,7 @@ _Last updated: 2026-12-19 (session 2)._ This file records what is built, what ha
 | GitHub Actions (composite action, reusable workflow, example, repo CI) | ✅ Written, linted (actionlint 1.7.12), and the action's scan step run locally. ⚠️ Not yet run on GitHub |
 | Docs (README, ARCHITECTURE, SECURITY, REDACTION, SEVERITY, FRAMEWORKS, DEPLOYMENT) | ✅ Written from the code; claims checked against code, config and tests |
 | Demo mode seed script (`app.scripts.seed_demo`) | ✅ Demo user + demo-labelled sample repo + one real audit; idempotent; auto-runs in the background when `DEMO_MODE=true`; integration-tested |
-| Demo video (`scripts/record_demo.mjs`) | ✅ 2-minute narrated Playwright recording of the real app (not committed; upload to YouTube and link it in the README) |
+| Demo video (`scripts/record_demo.mjs`) | ✅ 3-minute narrated Playwright recording of the real app, with GitHub OAuth and Gemini analysis (hosted on Google Drive, linked from the README) |
 | Python dependency lock (`backend/requirements.lock`) | ✅ Used as a pip constraints file by `backend/Dockerfile` |
 | Screenshots | ✅ 15 screenshots in `docs/screenshots/` (captured by the UI E2E run against the real stack) |
 
@@ -123,7 +123,7 @@ The integration tests cover:
 ## 5. Pending tasks (next session)
 
 1. Push, and confirm that `ci.yml` passes on GitHub. Optionally publish the backend image to GHCR so callers can set `image:`.
-2. Upload the demo video to YouTube and replace `REPLACE_WITH_VIDEO_ID` in the README.
+2. ~~Upload the demo video and link it in the README~~ (done: Google Drive).
 3. Organization invites (see Known limitations).
 4. Refresh-token support for GitHub OAuth Apps with expiring tokens.
 

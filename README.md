@@ -12,7 +12,7 @@ AutoAudit.AI runs secret detection, static analysis, dependency advisories and i
 
 ## Demo video
 
-▶️ **[Watch the 3-minute walkthrough on YouTube](https://youtu.be/REPLACE_WITH_VIDEO_ID)**: sign up, connect GitHub with OAuth, upload a repository, run an audit with Gemini analysis, review redacted findings, triage, and export a report. Every screen is the real app running locally.
+▶️ **[Watch the 3-minute demo video](https://drive.google.com/file/d/1k2EzT9ohIE9eiUA4Zs4sfgHE6vLM3vM_/view?usp=sharing)**: sign up, connect GitHub with OAuth, upload a repository, run an audit with Gemini analysis, review redacted findings, triage, and export a report. Every screen is the real app running locally.
 
 ## What it does
 
