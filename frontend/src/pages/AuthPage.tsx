@@ -39,25 +39,44 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
 
   return (
     <div className="grid min-h-full lg:grid-cols-2">
-      <div className="relative hidden flex-col justify-between bg-gradient-to-br from-blue-700 via-blue-800 to-slate-900 p-10 text-white lg:flex">
-        <div className="flex items-center gap-2 text-lg font-semibold">
-          <ShieldCheck className="h-6 w-6" /> AutoAudit.AI
-        </div>
-        <div className="max-w-md space-y-6">
-          <h2 className="text-3xl font-semibold leading-tight">Repository evidence for SOC 2, HIPAA and ISO 27001 reviews.</h2>
-          <ul className="space-y-4 text-sm text-blue-50/90">
-            <li className="flex gap-3">
-              <FileSearch className="h-5 w-5 shrink-0" /> Static analysis, secret detection, dependency advisories and IaC checks mapped to framework controls.
-            </li>
-            <li className="flex gap-3">
-              <Lock className="h-5 w-5 shrink-0" /> Secrets are redacted before indexing, LLM analysis and reporting. Uploaded code is never executed.
-            </li>
-            <li className="flex gap-3">
-              <Workflow className="h-5 w-5 shrink-0" /> Evidence-cited findings, remediation plans and CI/CD integration.
-            </li>
+      <div className="relative hidden flex-col justify-between overflow-hidden border-r-2 border-ink bg-ink p-10 text-white lg:flex">
+        <div className="grid-bg pointer-events-none absolute inset-0" />
+        <Link to="/" className="relative flex items-center gap-2">
+          <span className="flex h-8 w-8 -rotate-6 items-center justify-center rounded-md border-2 border-ink bg-lime text-ink shadow-[2px_2px_0_0_#7fa30d]">
+            <ShieldCheck className="h-[18px] w-[18px]" strokeWidth={2.6} />
+          </span>
+          <span className="font-display text-[17px] uppercase tracking-[-0.02em]">
+            AutoAudit<span className="text-lime">.AI</span>
+          </span>
+        </Link>
+        <div className="relative max-w-md space-y-8">
+          <span className="sticker absolute -top-16 right-0 bg-cyan text-[13px]" style={{ ["--r" as string]: "8deg" }}>
+            Secrets auto-redacted
+          </span>
+          <h2 className="display text-[52px]">
+            Scan. Map.
+            <br />
+            <span className="text-lime">Prove it.</span>
+          </h2>
+          <ul className="space-y-4 text-sm text-white/75">
+            {[
+              [FileSearch, "bg-lime", "Static analysis, secret detection, dependency advisories and IaC checks mapped to framework controls."],
+              [Lock, "bg-cyan", "Secrets are redacted before indexing, LLM analysis and reporting. Uploaded code is never executed."],
+              [Workflow, "bg-pink", "Evidence-cited findings, remediation plans and CI/CD integration."],
+            ].map(([Icon, bg, text]) => {
+              const I = Icon as typeof Lock;
+              return (
+                <li key={text as string} className="flex gap-3">
+                  <span className={`flex h-7 w-7 shrink-0 items-center justify-center rounded-md border-2 border-ink text-ink ${bg}`}>
+                    <I className="h-4 w-4" />
+                  </span>
+                  <span className="pt-0.5">{text as string}</span>
+                </li>
+              );
+            })}
           </ul>
         </div>
-        <p className="max-w-md text-xs text-blue-100/70">
+        <p className="relative max-w-md font-mono text-[11px] leading-relaxed text-white/50">
           AutoAudit.AI is a compliance-assistance tool. Its output identifies potential gaps and supporting evidence; it is not a certification or
           attestation of compliance.
         </p>
@@ -65,13 +84,15 @@ export default function AuthPage({ mode }: { mode: "login" | "register" }) {
 
       <div className="flex flex-col">
         <div className="flex items-center justify-between p-4">
-          <Logo className="lg:invisible" />
+          <Link to="/" aria-label="AutoAudit.AI home" className="lg:invisible">
+            <Logo />
+          </Link>
           <ThemeToggle />
         </div>
         <div className="flex flex-1 items-center justify-center p-6">
-          <Card className="w-full max-w-sm">
+          <Card className="w-full max-w-sm rounded-xl border-ink shadow-brutal-lg dark:border-border">
             <CardContent className="p-6">
-              <h1 className="text-xl font-semibold tracking-tight">{mode === "login" ? "Sign in" : "Create an account"}</h1>
+              <h1 className="display text-[30px]">{mode === "login" ? "Sign in" : "Create an account"}</h1>
               <p className="mt-1 text-sm text-muted-foreground">
                 {mode === "login" ? "Welcome back. Sign in to your workspace." : "A new organization workspace is created for you."}
               </p>

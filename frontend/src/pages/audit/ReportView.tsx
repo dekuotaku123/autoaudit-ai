@@ -116,12 +116,12 @@ export default function ReportView({ audit }: { audit: AuditDetail }) {
           </dl>
           <div className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-6">
             <div className="rounded-md border p-3">
-              <div className="text-2xl font-semibold tabular-nums">{es.total_findings}</div>
+              <div className="font-display text-[28px] leading-tight tabular-nums">{es.total_findings}</div>
               <div className="text-xs text-muted-foreground">active findings</div>
             </div>
             {SEVERITIES.map((s) => (
               <div key={s} className="rounded-md border p-3">
-                <div className="text-2xl font-semibold tabular-nums" style={{ color: SEVERITY_HEX[s] }}>
+                <div className="font-display text-[28px] leading-tight tabular-nums" style={{ color: SEVERITY_HEX[s] }}>
                   {es.by_severity[s] ?? 0}
                 </div>
                 <div className="text-xs capitalize text-muted-foreground">{s}</div>

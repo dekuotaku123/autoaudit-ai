@@ -79,15 +79,15 @@ export default function CompareView({ audit }: { audit: AuditDetail }) {
                 </CardHeader>
                 <CardContent className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
                   <div className="rounded-md border p-3">
-                    <div className="text-2xl font-semibold tabular-nums text-red-600">{c.new_findings.length}</div>
+                    <div className="font-display text-[28px] leading-tight tabular-nums text-red-600">{c.new_findings.length}</div>
                     <div className="text-xs text-muted-foreground">new</div>
                   </div>
                   <div className="rounded-md border p-3">
-                    <div className="text-2xl font-semibold tabular-nums text-emerald-600">{c.resolved_findings.length}</div>
+                    <div className="font-display text-[28px] leading-tight tabular-nums text-emerald-600">{c.resolved_findings.length}</div>
                     <div className="text-xs text-muted-foreground">resolved</div>
                   </div>
                   <div className="rounded-md border p-3">
-                    <div className="text-2xl font-semibold tabular-nums">{c.persisting_count}</div>
+                    <div className="font-display text-[28px] leading-tight tabular-nums">{c.persisting_count}</div>
                     <div className="text-xs text-muted-foreground">persisting</div>
                   </div>
                   {SEVERITIES.map((s) => {

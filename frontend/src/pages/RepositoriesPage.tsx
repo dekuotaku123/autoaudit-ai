@@ -22,14 +22,14 @@ function SourceIcon({ repo }: { repo: Repository }) {
   return <FileArchive className="h-4 w-4" />;
 }
 
-function AddRepositoryDialog({ open, onOpenChange }: { open: boolean; onOpenChange: (o: boolean) => void }) {
+function AddRepositoryDialog({ open, onOpenChange, initialUrl = "" }: { open: boolean; onOpenChange: (o: boolean) => void; initialUrl?: string }) {
   const qc = useQueryClient();
   const navigate = useNavigate();
   const { me } = useAuth();
   const [file, setFile] = useState<File | null>(null);
   const [name, setName] = useState("");
   const [description, setDescription] = useState("");
-  const [url, setUrl] = useState("");
+  const [url, setUrl] = useState(initialUrl);
   const [branch, setBranch] = useState("");
   const [drag, setDrag] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -66,7 +66,7 @@ function AddRepositoryDialog({ open, onOpenChange }: { open: boolean; onOpenChan
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent title="Add repository" description="Repository contents are treated as untrusted input and are never executed." className="max-w-xl">
-        <Tabs defaultValue="zip">
+        <Tabs defaultValue={initialUrl ? "git" : "zip"}>
           <TabsList className="w-full">
             <TabsTrigger value="zip" className="flex-1">
               <Upload className="h-3.5 w-3.5" /> Upload ZIP
@@ -232,6 +232,7 @@ export default function RepositoriesPage() {
   const [q, setQ] = useState("");
   const { can } = useAuth();
   const open = params.get("add") === "1";
+  const prefillUrl = params.get("url") ?? "";
   const setOpen = (o: boolean) => setParams(o ? { add: "1" } : {}, { replace: true });
   const repos = useQuery({ queryKey: ["repositories", q], queryFn: () => api.repositories(q || undefined) });
 
@@ -312,7 +313,8 @@ export default function RepositoriesPage() {
           ))}
         </div>
       )}
-      <AddRepositoryDialog open={open} onOpenChange={setOpen} />
+      {/* A URL handed over from the homepage pre-fills the Git tab; the key remounts the dialog for a new URL. */}
+      <AddRepositoryDialog key={prefillUrl} open={open} onOpenChange={setOpen} initialUrl={prefillUrl} />
     </>
   );
 }

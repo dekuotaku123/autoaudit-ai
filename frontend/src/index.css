@@ -4,40 +4,46 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 222 47% 11%;
+    /* Light: paper white, black ink, violet accent, hard black shadows */
+    --background: 60 14% 97%;
+    --foreground: 240 20% 6%;
     --card: 0 0% 100%;
-    --card-foreground: 222 47% 11%;
-    --muted: 214 32% 95%;
-    --muted-foreground: 215 16% 42%;
-    --accent: 214 32% 94%;
-    --accent-foreground: 222 47% 11%;
-    --primary: 221 83% 45%;
+    --card-foreground: 240 20% 6%;
+    --muted: 60 8% 92%;
+    --muted-foreground: 240 6% 38%;
+    --accent: 76 85% 90%;
+    --accent-foreground: 240 20% 6%;
+    --primary: 265 90% 55%;
     --primary-foreground: 0 0% 100%;
-    --destructive: 0 72% 46%;
+    --destructive: 336 90% 48%;
     --destructive-foreground: 0 0% 100%;
-    --border: 214 28% 88%;
-    --input: 214 28% 84%;
-    --ring: 221 83% 53%;
-    --sidebar: 220 33% 98%;
+    --border: 240 8% 84%;
+    --input: 240 8% 78%;
+    --ring: 265 90% 55%;
+    --sidebar: 60 12% 95%;
+    --brutal-shadow: #0b0b12;
+    --grid-line: rgba(11, 11, 18, 0.05);
   }
   .dark {
-    --background: 224 30% 7%;
-    --foreground: 213 31% 92%;
-    --card: 224 28% 10%;
-    --card-foreground: 213 31% 92%;
-    --muted: 223 22% 16%;
-    --muted-foreground: 215 18% 64%;
-    --accent: 223 22% 17%;
-    --accent-foreground: 213 31% 92%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 222 47% 8%;
-    --destructive: 0 70% 55%;
+    /* Dark: ink black with a faint grid, neon lime accent */
+    --background: 240 22% 5%;
+    --foreground: 60 10% 96%;
+    --card: 240 16% 9%;
+    --card-foreground: 60 10% 96%;
+    --muted: 240 12% 14%;
+    --muted-foreground: 240 6% 64%;
+    --accent: 240 12% 16%;
+    --accent-foreground: 60 10% 96%;
+    --primary: 75 90% 58%;
+    --primary-foreground: 240 22% 5%;
+    --destructive: 336 100% 62%;
     --destructive-foreground: 0 0% 100%;
-    --border: 223 20% 19%;
-    --input: 223 20% 23%;
-    --ring: 217 91% 60%;
-    --sidebar: 224 30% 8.5%;
+    --border: 240 10% 18%;
+    --input: 240 10% 24%;
+    --ring: 75 90% 58%;
+    --sidebar: 240 20% 6.5%;
+    --brutal-shadow: #7fa30d;
+    --grid-line: rgba(255, 255, 255, 0.035);
   }
   * {
     @apply border-border;
@@ -49,7 +55,42 @@
   }
   body {
     @apply bg-background text-foreground antialiased;
-    font-feature-settings: "cv11", "ss01";
+    background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+    background-size: 44px 44px;
+  }
+  h1,
+  h2,
+  h3 {
+    letter-spacing: -0.02em;
+  }
+  ::selection {
+    background: #c6f432;
+    color: #0b0b12;
+  }
+}
+
+@layer components {
+  /* Display headline: chunky, uppercase, tight */
+  .display {
+    @apply font-display uppercase leading-[0.95] tracking-[-0.03em];
+  }
+  /* Mono eyebrow label */
+  .eyebrow {
+    @apply font-mono text-[11px] font-medium uppercase tracking-[0.14em] text-muted-foreground;
+  }
+  /* Grid-paper background for panels */
+  .grid-bg {
+    background-image:
+      linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+    background-size: 28px 28px;
+  }
+  /* Tilted sticker */
+  .sticker {
+    @apply inline-flex select-none items-center gap-1.5 rounded-md border-2 border-ink px-2.5 py-1 font-display text-sm uppercase leading-none text-ink shadow-[3px_3px_0_0_#0b0b12];
+    transform: rotate(var(--r, -6deg));
   }
 }
 
@@ -61,4 +102,11 @@
 }
 .recharts-cartesian-grid line {
   stroke: hsl(var(--border));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-wiggle,
+  .animate-dash-flow {
+    animation: none !important;
+  }
 }

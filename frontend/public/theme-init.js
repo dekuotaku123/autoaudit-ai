@@ -1,6 +1,8 @@
 (function () {
   try {
-    var t = localStorage.getItem("autoaudit-theme");
-    if (t === "dark" || (!t && window.matchMedia("(prefers-color-scheme: dark)").matches)) document.documentElement.classList.add("dark");
-  } catch (e) {}
+    // Dark is the default look; light only when the user picked it.
+    if (localStorage.getItem("autoaudit-theme") !== "light") document.documentElement.classList.add("dark");
+  } catch (e) {
+    document.documentElement.classList.add("dark");
+  }
 })();

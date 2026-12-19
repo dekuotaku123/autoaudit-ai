@@ -17,7 +17,7 @@ const password = "E2e!Passw0rd-demo";
 fs.mkdirSync(SHOTS, { recursive: true });
 
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "light", acceptDownloads: true });
+const ctx = await browser.newContext({ viewport: { width: 1440, height: 900 }, colorScheme: "dark", acceptDownloads: true });
 const page = await ctx.newPage();
 const consoleErrors = [];
 page.on("console", (m) => m.type() === "error" && consoleErrors.push(m.text()));
@@ -30,6 +30,12 @@ const shot = async (name) => {
 const step = (s) => console.log("•", s);
 
 try {
+  step("public homepage is reachable while signed out");
+  await page.goto(`${BASE}/`);
+  await page.getByRole("heading", { name: /Scan the repo\./ }).waitFor();
+  await page.getByRole("link", { name: "Run your first audit" }).first().waitFor();
+  await shot("00-home");
+
   step("unauthenticated users are redirected to sign-in");
   await page.goto(`${BASE}/repositories`);
   await page.waitForURL(/\/login/);
@@ -74,7 +80,7 @@ try {
 
   step("wait for completion (live progress)");
   await page.getByText("Findings summary").waitFor({ timeout: 240_000 });
-  const status = await page.locator("h1").innerText();
+  const status = await page.locator("h1").textContent(); // textContent: the title is CSS-uppercased
   assert.match(status, /Completed/, `audit completed: ${status}`);
   await shot("05-audit-overview");
 
@@ -86,8 +92,13 @@ try {
   await shot("06-findings");
   await page.getByRole("button", { name: "critical", exact: true }).click();
   await page.waitForURL(/severity=critical/);
-  await page.waitForTimeout(800);
-  const crit = await page.locator("tbody tr").count();
+  // wait for the filtered result instead of a fixed delay (the refetch can be slow under load)
+  // (polled from Node: the app's CSP forbids the eval that page.waitForFunction needs)
+  let crit = rows;
+  for (let i = 0; i < 60 && !(crit >= 1 && crit < rows); i++) {
+    await page.waitForTimeout(250);
+    crit = await page.locator("tbody tr").count();
+  }
   assert.ok(crit >= 1 && crit < rows, `critical filter narrows results (${crit})`);
   const body = await page.locator("tbody").innerText();
   assert.ok(!/AKIA[0-9A-Z]{16}/.test(body), "no raw AWS key in findings table");
@@ -132,7 +143,7 @@ try {
   await page.getByText("Nothing to compare yet").waitFor();
 
   step("dashboard with data");
-  await page.goto(`${BASE}/`);
+  await page.goto(`${BASE}/dashboard`);
   await page.getByRole("heading", { name: "Recent audits", exact: true }).waitFor();
   await shot("10-dashboard");
 
@@ -146,23 +157,47 @@ try {
   await page.getByText("System status").waitFor();
   await shot("12-settings");
 
-  step("dark theme");
+  step("light theme (dark is the default)");
   await page.goto(auditUrl);
   await page.getByText("Findings summary").waitFor();
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("dark")), true, "dark by default");
   await page.getByRole("button", { name: "Toggle theme" }).click();
-  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("dark")), true);
-  await shot("13-audit-overview-dark");
+  assert.equal(await page.evaluate(() => document.documentElement.classList.contains("dark")), false);
+  await shot("13-audit-overview-light");
   await page.goto(`${auditUrl}/findings`);
   await page.getByRole("table").waitFor();
-  await shot("14-findings-dark");
+  await shot("14-findings-light");
+  await page.getByRole("button", { name: "Toggle theme" }).click(); // back to dark
 
   step("sign out");
   await page.getByRole("button", { name: /Dana Example/ }).click();
   await page.getByRole("menuitem", { name: "Sign out" }).click();
-  await page.waitForURL(/\/login/);
-  await page.getByRole("heading", { name: "Sign in" }).waitFor();
+  await page.waitForURL((u) => new URL(u).pathname === "/");
+  await page.getByRole("link", { name: "Run your first audit" }).first().waitFor();
   const r = await page.request.get(`${BASE}/api/auth/me`);
   assert.equal(r.status(), 401, "session cookie cleared after sign-out");
+
+  step("signing in from the sign-in page lands on the homepage, which links to the dashboard");
+  await page.getByRole("link", { name: "Login", exact: true }).click();
+  await page.getByRole("heading", { name: "Sign in" }).waitFor();
+  await page.getByLabel("Email").fill(email);
+  await page.getByLabel("Password").fill(password);
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await page.waitForURL((u) => new URL(u).pathname === "/");
+  await page.getByText(`Signed in as ${email}`).waitFor();
+  step("hero repository URL opens the add-repository dialog pre-filled");
+  await page.getByLabel("Repository URL").fill("https://github.com/octo/example");
+  await page.getByRole("button", { name: "Start audit" }).click();
+  await page.waitForURL(/\/repositories\?add=1&url=/);
+  assert.equal(await page.getByLabel("Public HTTPS URL").inputValue(), "https://github.com/octo/example");
+  await page.keyboard.press("Escape");
+  await page.goto(`${BASE}/`);
+  await page.getByRole("link", { name: "Open dashboard" }).first().click();
+  await page.waitForURL(/\/dashboard$/);
+  await page.getByRole("heading", { name: "Recent audits", exact: true }).waitFor();
+  step("logo returns to the homepage from the workspace");
+  await page.getByRole("link", { name: "AutoAudit.AI home" }).first().click();
+  await page.waitForURL((u) => new URL(u).pathname === "/");
 
   // Expected resource errors: 401 (signed-out checks), 422 (deliberate weak password), 404 (compare tab without history)
   const relevant = consoleErrors.filter((e) => !/status of (401|404|422) /.test(e));

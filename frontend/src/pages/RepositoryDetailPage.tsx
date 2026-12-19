@@ -141,7 +141,7 @@ export default function RepositoryDetailPage() {
         <Card>
           <CardContent className="p-5">
             <div className="text-xs text-muted-foreground">Audits</div>
-            <div className="mt-1 text-2xl font-semibold tabular-nums">{r.audit_count}</div>
+            <div className="mt-1 font-display text-[28px] leading-tight tabular-nums">{r.audit_count}</div>
           </CardContent>
         </Card>
       </div>

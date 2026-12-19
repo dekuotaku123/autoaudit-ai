@@ -12,13 +12,13 @@ import { SeverityBar } from "@/components/charts";
 
 function Stat({ label, value, icon: Icon, tone, to }: { label: string; value: number | string; icon: React.ComponentType<{ className?: string }>; tone?: string; to?: string }) {
   const body = (
-    <Card className={cn("transition-colors", to && "hover:border-primary/40")}>
+    <Card className={cn("transition-all", to && "hover:-translate-y-0.5 hover:border-primary hover:shadow-brutal")}>
       <CardContent className="flex items-center gap-4 p-5">
-        <div className={cn("flex h-10 w-10 items-center justify-center rounded-lg bg-muted", tone)}>
+        <div className={cn("flex h-11 w-11 items-center justify-center rounded-md border-2 border-ink bg-muted", tone)}>
           <Icon className="h-5 w-5" />
         </div>
         <div>
-          <div className="text-2xl font-semibold tabular-nums">{value}</div>
+          <div className="font-display text-[28px] leading-tight tabular-nums">{value}</div>
           <div className="text-xs text-muted-foreground">{label}</div>
         </div>
       </CardContent>
@@ -49,10 +49,10 @@ export default function DashboardPage() {
           Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-[82px]" />)
         ) : (
           <>
-            <Stat label="Repositories" value={d.repositories} icon={FolderGit2} to="/repositories" />
-            <Stat label={`Audits (${d.active_audits} active)`} value={d.audits} icon={d.active_audits ? Activity : ListChecks} to="/audits" />
-            <Stat label="Open critical findings" value={d.critical_findings} icon={AlertOctagon} tone="bg-red-100 text-red-700 dark:bg-red-950/60 dark:text-red-300" />
-            <Stat label="Open high findings" value={d.high_findings} icon={AlertTriangle} tone="bg-orange-100 text-orange-700 dark:bg-orange-950/60 dark:text-orange-300" />
+            <Stat label="Repositories" value={d.repositories} icon={FolderGit2} to="/repositories" tone="!bg-lime text-ink" />
+            <Stat label={`Audits (${d.active_audits} active)`} value={d.audits} icon={d.active_audits ? Activity : ListChecks} to="/audits" tone="!bg-cyan text-ink" />
+            <Stat label="Open critical findings" value={d.critical_findings} icon={AlertOctagon} tone="!bg-pink text-white" />
+            <Stat label="Open high findings" value={d.high_findings} icon={AlertTriangle} tone="!bg-[#ffb000] text-ink" />
           </>
         )}
       </div>

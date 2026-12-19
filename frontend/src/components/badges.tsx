@@ -29,7 +29,7 @@ export function TriageBadge({ status }: { status: string }) {
       : status === "false_positive" || status === "accepted_risk"
         ? "bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300"
         : status === "in_progress" || status === "acknowledged"
-          ? "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300"
+          ? "bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300"
           : "";
   return <Badge className={cls}>{TRIAGE[status] ?? status}</Badge>;
 }

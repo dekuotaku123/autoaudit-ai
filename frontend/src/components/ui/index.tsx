@@ -10,18 +10,19 @@ import { cn } from "@/lib/utils";
 
 // ------------------------------------------------------------------ Button
 const buttonVariants = cva(
-  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
+  "inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-md text-sm font-bold transition-all active:translate-x-[2px] active:translate-y-[2px] active:shadow-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 focus-visible:ring-offset-background disabled:pointer-events-none disabled:opacity-50 [&_svg]:size-4 [&_svg]:shrink-0",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground shadow-sm hover:bg-primary/90",
-        secondary: "bg-muted text-foreground hover:bg-muted/70",
-        outline: "border border-input bg-background shadow-sm hover:bg-accent hover:text-accent-foreground",
+        default: "border-2 border-ink bg-lime text-ink shadow-brutal hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-brutal-lg dark:border-lime",
+        primary: "border-2 border-ink bg-primary text-primary-foreground shadow-brutal hover:-translate-x-[1px] hover:-translate-y-[1px] hover:shadow-brutal-lg dark:border-primary",
+        secondary: "border border-border bg-muted text-foreground hover:bg-muted/70",
+        outline: "border-2 border-foreground/80 bg-transparent hover:bg-foreground hover:text-background",
         ghost: "hover:bg-accent hover:text-accent-foreground",
-        destructive: "bg-destructive text-destructive-foreground shadow-sm hover:bg-destructive/90",
+        destructive: "border-2 border-ink bg-destructive text-destructive-foreground shadow-brutal-sm hover:bg-destructive/90",
         link: "text-primary underline-offset-4 hover:underline",
       },
-      size: { default: "h-9 px-4 py-2", sm: "h-8 px-3 text-xs", lg: "h-10 px-6", icon: "h-9 w-9" },
+      size: { default: "h-10 px-5 py-2", sm: "h-8 px-3.5 text-xs", lg: "h-12 px-7 text-base", icon: "h-9 w-9" },
     },
     defaultVariants: { variant: "default", size: "default" },
   },
@@ -42,13 +43,13 @@ export { buttonVariants };
 
 // ------------------------------------------------------------------ Card
 export const Card = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) => (
-  <div className={cn("rounded-lg border bg-card text-card-foreground shadow-sm", className)} {...p} />
+  <div className={cn("rounded-lg border-2 border-border bg-card text-card-foreground", className)} {...p} />
 );
 export const CardHeader = ({ className, ...p }: React.HTMLAttributes<HTMLDivElement>) => (
   <div className={cn("flex flex-col gap-1 p-5 pb-3", className)} {...p} />
 );
 export const CardTitle = ({ className, ...p }: React.HTMLAttributes<HTMLHeadingElement>) => (
-  <h3 className={cn("text-sm font-semibold leading-none tracking-tight", className)} {...p} />
+  <h3 className={cn("font-mono text-[11.5px] font-semibold uppercase leading-none tracking-[0.12em]", className)} {...p} />
 );
 export const CardDescription = ({ className, ...p }: React.HTMLAttributes<HTMLParagraphElement>) => (
   <p className={cn("text-xs text-muted-foreground", className)} {...p} />
@@ -134,13 +135,13 @@ export function DialogContent({ className, children, title, description, ...prop
       <DialogPrimitive.Overlay className="fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] data-[state=open]:animate-in" />
       <DialogPrimitive.Content
         className={cn(
-          "fixed left-1/2 top-1/2 z-50 grid max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border bg-background p-6 shadow-xl",
+          "fixed left-1/2 top-1/2 z-50 grid max-h-[90vh] w-[calc(100%-2rem)] max-w-lg -translate-x-1/2 -translate-y-1/2 gap-4 overflow-y-auto rounded-lg border-2 border-ink bg-card p-6 shadow-brutal-lg dark:border-lime/70",
           className,
         )}
         {...props}
       >
         <div className="flex flex-col gap-1.5">
-          <DialogPrimitive.Title className="text-base font-semibold">{title}</DialogPrimitive.Title>
+          <DialogPrimitive.Title className="display text-xl">{title}</DialogPrimitive.Title>
           {description ? (
             <DialogPrimitive.Description className="text-sm text-muted-foreground">{description}</DialogPrimitive.Description>
           ) : (
@@ -160,12 +161,12 @@ export function DialogContent({ className, children, title, description, ...prop
 // ------------------------------------------------------------------ Tabs
 export const Tabs = TabsPrimitive.Root;
 export const TabsList = ({ className, ...p }: React.ComponentPropsWithoutRef<typeof TabsPrimitive.List>) => (
-  <TabsPrimitive.List className={cn("inline-flex h-9 items-center gap-1 rounded-lg bg-muted p-1 text-muted-foreground", className)} {...p} />
+  <TabsPrimitive.List className={cn("inline-flex h-10 items-center gap-1 rounded-lg border-2 border-border bg-card p-1 text-muted-foreground", className)} {...p} />
 );
 export const TabsTrigger = ({ className, ...p }: React.ComponentPropsWithoutRef<typeof TabsPrimitive.Trigger>) => (
   <TabsPrimitive.Trigger
     className={cn(
-      "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow",
+      "inline-flex items-center justify-center gap-1.5 whitespace-nowrap rounded-md px-3 py-1 text-sm font-medium transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50 data-[state=active]:bg-lime data-[state=active]:font-bold data-[state=active]:text-ink",
       className,
     )}
     {...p}
@@ -213,7 +214,7 @@ export function EmptyState({ icon: Icon = Inbox, title, description, action, cla
   className?: string;
 }) {
   return (
-    <div className={cn("flex flex-col items-center justify-center rounded-lg border border-dashed px-6 py-12 text-center", className)}>
+    <div className={cn("flex flex-col items-center justify-center rounded-lg border-2 border-dashed px-6 py-12 text-center", className)}>
       <Icon className="mb-3 h-9 w-9 text-muted-foreground/70" />
       <p className="text-sm font-medium">{title}</p>
       {description && <p className="mt-1 max-w-md text-sm text-muted-foreground">{description}</p>}
@@ -260,6 +261,6 @@ export const TR = ({ className, ...p }: React.HTMLAttributes<HTMLTableRowElement
   <tr className={cn("border-b transition-colors hover:bg-muted/40", className)} {...p} />
 );
 export const TH = ({ className, ...p }: React.ThHTMLAttributes<HTMLTableCellElement>) => (
-  <th className={cn("h-9 px-3 text-left align-middle text-xs font-medium uppercase tracking-wide text-muted-foreground", className)} {...p} />
+  <th className={cn("h-9 px-3 text-left align-middle font-mono text-[11px] font-medium uppercase tracking-[0.12em] text-muted-foreground", className)} {...p} />
 );
 export const TD = ({ className, ...p }: React.TdHTMLAttributes<HTMLTableCellElement>) => <td className={cn("px-3 py-2.5 align-middle", className)} {...p} />;

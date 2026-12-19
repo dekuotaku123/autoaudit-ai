@@ -7,6 +7,9 @@ import App from "./App";
 import { AuthProvider } from "./lib/auth";
 import { TooltipProvider } from "./components/ui";
 import { ApiError } from "./lib/api";
+import "@fontsource-variable/plus-jakarta-sans";
+import "@fontsource-variable/jetbrains-mono";
+import "@fontsource/archivo-black";
 import "./index.css";
 
 const queryClient = new QueryClient({

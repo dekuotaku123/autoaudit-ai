@@ -11,6 +11,8 @@ export default defineConfig({
   },
   build: {
     sourcemap: false,
+    // Never inline assets as data: URIs: the nginx CSP (default-src 'self') would block them (fonts especially).
+    assetsInlineLimit: 0,
     rollupOptions: {
       output: {
         manualChunks: {

@@ -10,10 +10,10 @@ export const SEVERITIES: Severity[] = ["critical", "high", "medium", "low", "inf
 
 /** Severity colours: fixed hues (also used by charts) with dark-mode aware badge classes. */
 export const SEVERITY_HEX: Record<Severity, string> = {
-  critical: "#b91c1c",
-  high: "#ea580c",
-  medium: "#ca8a04",
-  low: "#2563eb",
+  critical: "#f0186f",
+  high: "#f97316",
+  medium: "#eab308",
+  low: "#8b3dff",
   info: "#64748b",
 };
 
@@ -21,7 +21,7 @@ export const SEVERITY_BADGE: Record<Severity, string> = {
   critical: "bg-red-100 text-red-800 ring-red-600/20 dark:bg-red-950/60 dark:text-red-300 dark:ring-red-500/30",
   high: "bg-orange-100 text-orange-800 ring-orange-600/20 dark:bg-orange-950/60 dark:text-orange-300 dark:ring-orange-500/30",
   medium: "bg-yellow-100 text-yellow-800 ring-yellow-600/20 dark:bg-yellow-950/50 dark:text-yellow-300 dark:ring-yellow-500/30",
-  low: "bg-blue-100 text-blue-800 ring-blue-600/20 dark:bg-blue-950/60 dark:text-blue-300 dark:ring-blue-500/30",
+  low: "bg-violet-100 text-violet-800 ring-violet-600/20 dark:bg-violet-950/60 dark:text-violet-300 dark:ring-violet-500/30",
   info: "bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300 dark:ring-slate-500/30",
 };
 
@@ -50,7 +50,7 @@ export const CONTROL_STATUS: Record<ControlStatus, { label: string; cls: string;
 
 export const AUDIT_STATUS: Record<string, { label: string; cls: string }> = {
   queued: { label: "Queued", cls: "bg-slate-100 text-slate-700 ring-slate-500/20 dark:bg-slate-800 dark:text-slate-300" },
-  running: { label: "Running", cls: "bg-blue-100 text-blue-800 ring-blue-600/20 dark:bg-blue-950/60 dark:text-blue-300" },
+  running: { label: "Running", cls: "bg-violet-100 text-violet-800 ring-violet-600/20 dark:bg-violet-950/60 dark:text-violet-300" },
   completed: { label: "Completed", cls: "bg-emerald-100 text-emerald-800 ring-emerald-600/20 dark:bg-emerald-950/60 dark:text-emerald-300" },
   completed_with_errors: { label: "Completed with errors", cls: "bg-amber-100 text-amber-800 ring-amber-600/20 dark:bg-amber-950/50 dark:text-amber-300" },
   failed: { label: "Failed", cls: "bg-red-100 text-red-800 ring-red-600/20 dark:bg-red-950/60 dark:text-red-300" },

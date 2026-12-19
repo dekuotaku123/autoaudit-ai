@@ -119,7 +119,7 @@ export default function AuditOverview({ audit }: { audit: AuditDetail }) {
                   {pie.length ? (
                     <ResponsiveContainer>
                       <PieChart>
-                        <Pie data={pie} dataKey="value" nameKey="name" innerRadius={48} outerRadius={78} paddingAngle={2} stroke="none">
+                        <Pie data={pie} dataKey="value" nameKey="name" innerRadius={48} outerRadius={78} paddingAngle={2} stroke="none" isAnimationActive={false}>
                           {pie.map((d) => (
                             <Cell key={d.name} fill={SEVERITY_HEX[d.name as Severity]} />
                           ))}
@@ -134,7 +134,7 @@ export default function AuditOverview({ audit }: { audit: AuditDetail }) {
                 <div className="grid w-full grid-cols-5 gap-2">
                   {SEVERITIES.map((s) => (
                     <Link key={s} to={`/audits/${audit.id}/findings?severity=${s}`} className="rounded-md border p-3 text-center hover:bg-muted/40">
-                      <div className="text-2xl font-semibold tabular-nums" style={{ color: SEVERITY_HEX[s] }}>
+                      <div className="font-display text-[28px] leading-tight tabular-nums" style={{ color: SEVERITY_HEX[s] }}>
                         {sev[s] ?? 0}
                       </div>
                       <div className="text-xs capitalize text-muted-foreground">{s}</div>

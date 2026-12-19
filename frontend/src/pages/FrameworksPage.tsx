@@ -9,7 +9,7 @@ import { cn } from "@/lib/utils";
 
 const ASSESS: Record<string, { label: string; cls: string }> = {
   automatic: { label: "Automatic", cls: "bg-emerald-100 text-emerald-800 dark:bg-emerald-950/60 dark:text-emerald-300" },
-  partial: { label: "Partial", cls: "bg-blue-100 text-blue-800 dark:bg-blue-950/60 dark:text-blue-300" },
+  partial: { label: "Partial", cls: "bg-violet-100 text-violet-800 dark:bg-violet-950/60 dark:text-violet-300" },
   requires_human_evidence: { label: "Human evidence", cls: "bg-amber-100 text-amber-800 dark:bg-amber-950/50 dark:text-amber-300" },
   not_assessable: { label: "Not assessable", cls: "bg-slate-100 text-slate-700 dark:bg-slate-800 dark:text-slate-300" },
 };
