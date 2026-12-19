@@ -75,6 +75,17 @@ class HashingEmbedder:
         return self._vec(text)
 
 
+def _outbound_safe(text: str) -> str:
+    """Same last-line check LLM prompts get: chunks are already redacted, but never send a secret pattern out."""
+    from app.redaction.engine import contains_unredacted_secret
+    from app.redaction.patterns import scrub_text
+
+    if contains_unredacted_secret(text):
+        log.warning("embedding input contained an unredacted secret pattern; scrubbed before sending")
+        return scrub_text(text)
+    return text
+
+
 class GeminiEmbedder:
     BATCH = 50
 
@@ -91,7 +102,7 @@ class GeminiEmbedder:
     def _embed(self, texts: list[str], task: str) -> list[list[float]]:
         out: list[list[float]] = []
         for i in range(0, len(texts), self.BATCH):
-            batch = [t[:8000] for t in texts[i:i + self.BATCH]]
+            batch = [_outbound_safe(t[:8000]) for t in texts[i:i + self.BATCH]]
             for attempt in range(4):
                 try:
                     resp = self.client.models.embed_content(

@@ -133,12 +133,22 @@ limiter = RateLimiter()
 
 
 def rate_limit(bucket: str, limit_attr: str, period: int = 60, per: str = "ip"):
-    def dep(request: Request) -> None:
+    def check(ident: str) -> None:
         limit = getattr(get_settings(), limit_attr)
-        ident = client_ip(request) if per == "ip" else (getattr(request.state, "user_id", None) or client_ip(request))
         ok, _ = limiter.hit(f"{bucket}:{ident}", limit, period)
         if not ok:
             raise HTTPException(status.HTTP_429_TOO_MANY_REQUESTS, "rate limit exceeded; try again later",
                                 headers={"Retry-After": str(period)})
 
-    return dep
+    if per == "user":
+        # Depends on the principal so authentication has resolved the user before the limit is applied
+        # (route-level dependencies run before endpoint parameters; FastAPI caches get_principal per request).
+        def user_dep(p: Principal = Depends(get_principal)) -> None:
+            check(f"user:{p.user.id}")
+
+        return user_dep
+
+    def ip_dep(request: Request) -> None:
+        check(client_ip(request))
+
+    return ip_dep

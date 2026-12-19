@@ -497,7 +497,9 @@ def run_pipeline(ctx: AuditContext, stages: list[StageDef] | None = None) -> str
         raise StageFailure(last_exc, attempts)
 
     running: dict[Future, tuple[StageDef, float]] = {}
-    with ThreadPoolExecutor(max_workers=max(1, s.stage_concurrency), thread_name_prefix="audit-stage") as pool:
+    # Not a `with` block: its exit would join every thread, including a timed-out stage that is still stuck.
+    pool = ThreadPoolExecutor(max_workers=max(1, s.stage_concurrency), thread_name_prefix="audit-stage")
+    try:
         while True:
             if ctx.cancelled():
                 for st in stages:
@@ -549,6 +551,10 @@ def run_pipeline(ctx: AuditContext, stages: list[StageDef] | None = None) -> str
                     ctx.reporter.stage_update(st.name, "failed", duration_ms=int((now - started) * 1000),
                                               error=f"timed out after {st.timeout_s}s")
                     done_weight += st.weight
+                    ctx.reporter.progress(int(100 * done_weight / total_weight))
+    finally:
+        # Return as soon as the schedule is decided; an abandoned (timed-out) thread finishes on its own and its result is ignored.
+        pool.shutdown(wait=False, cancel_futures=True)
     if ctx.cancelled() or any(v == "cancelled" for v in status.values()):
         return "cancelled"
     if any(status[n] != "completed" for n in CRITICAL_STAGES if n in status):

@@ -29,13 +29,13 @@ RUN set -eux; \
     gitleaks version
 
 WORKDIR /app
-COPY backend/requirements.txt backend/requirements-dev.txt ./
+COPY backend/requirements.txt backend/requirements-dev.txt backend/requirements.lock ./
 # Semgrep lives in an isolated virtualenv: it pins many transitive packages.
 RUN python -m venv /opt/semgrep && /opt/semgrep/bin/pip install "setuptools<75" "semgrep==${SEMGREP_VERSION}" \
     && ln -s /opt/semgrep/bin/semgrep /usr/local/bin/semgrep \
     && ln -s /opt/semgrep/bin/pysemgrep /usr/local/bin/pysemgrep \
     && semgrep --version
-RUN pip install -r requirements-dev.txt && bandit --version
+RUN pip install -r requirements-dev.txt -c requirements.lock && bandit --version
 
 # Unprivileged runtime user; repository workspaces live in a dedicated volume.
 RUN useradd --create-home --uid 10001 autoaudit \
@@ -44,6 +44,8 @@ RUN useradd --create-home --uid 10001 autoaudit \
 
 COPY --chown=autoaudit:autoaudit backend/ /app
 COPY --chown=autoaudit:autoaudit compliance_controls /app/compliance_controls
+# Bundled sample (DUMMY credentials only) used by app.scripts.seed_demo
+COPY --chown=autoaudit:autoaudit sample_repositories/vulnerable-clinic-app /app/demo/vulnerable-clinic-app
 
 USER autoaudit
 ENV SEMGREP_SEND_METRICS=off \
@@ -51,6 +53,8 @@ ENV SEMGREP_SEND_METRICS=off \
     AUTOAUDIT_CONTROLS_DIR=/app/compliance_controls
 
 EXPOSE 8000
-HEALTHCHECK --interval=30s --timeout=5s --retries=3 \
+HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
   CMD curl -fsS http://localhost:8000/api/health || exit 1
-CMD ["sh", "-c", "alembic upgrade head && python -m app.scripts.seed_controls && uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers"]
+# The api is reachable only from nginx on the compose network, so it trusts X-Forwarded-For from any peer
+# (nginx sets it to the real client IP). The demo seed runs in the background so it never blocks or kills startup.
+CMD ["sh", "-c", "alembic upgrade head && python -m app.scripts.seed_controls && { if [ \"$DEMO_MODE\" = true ]; then (python -m app.scripts.seed_demo || echo 'demo seed failed; see the error above') & fi; } && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --proxy-headers --forwarded-allow-ips '*'"]

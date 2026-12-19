@@ -26,7 +26,7 @@ controls:
      description: "Leadership sets expectations for integrity and ethical behaviour and holds personnel to them (codes of conduct, acknowledgements, enforcement)."}
   - {ref: CC1.2, category: "Security — Control Environment", title: Board oversight of internal control, assessability: requires_human_evidence, evidence_tags: [],
      description: "A governing body independent of management oversees the design and operation of internal controls."}
-  - {ref: CC1.3, category: "Security — Control Environment", title: Structures, reporting lines and authority, assessability: requires_human_evidence, evidence_tags: [code_review],
+  - {ref: CC1.3, category: "Security — Control Environment", title: "Structures, reporting lines and authority", assessability: requires_human_evidence, evidence_tags: [code_review],
      description: "Management defines organisational structure, reporting lines and responsibilities for meeting objectives, including security responsibilities."}
   - {ref: CC1.4, category: "Security — Control Environment", title: Commitment to competence, assessability: requires_human_evidence, evidence_tags: [],
      description: "The organisation attracts, develops and retains competent personnel, including security training."}
@@ -65,7 +65,7 @@ controls:
   - {ref: CC5.3, category: "Security — Control Activities", title: Policies and procedures deployed, assessability: requires_human_evidence, evidence_tags: [],
      description: "Control activities are deployed through documented policies and procedures that are put into action."}
   # ---------------- CC6 Logical and physical access ----------------
-  - {ref: CC6.1, category: "Security — Logical and Physical Access", title: Logical access security, authentication and protection of information assets, assessability: partial,
+  - {ref: CC6.1, category: "Security — Logical and Physical Access", title: "Logical access security, authentication and protection of information assets", assessability: partial,
      evidence_tags: [authentication, access_control, authorization, secrets, cryptography, encryption_at_rest, session_management, iam],
      description: "Logical access software, infrastructure and architectures restrict access to information assets: identification and authentication, credential protection, encryption of data and keys.",
      detection: "Hard-coded credentials, weak password hashing, disabled JWT verification, unauthenticated sensitive routes, weak crypto and missing encryption-at-rest are treated as potential gaps; password hashing libraries, auth middleware and secret managers as evidence.",
@@ -107,7 +107,7 @@ controls:
   - {ref: CC7.5, category: "Security — System Operations", title: Recovery from incidents, assessability: requires_human_evidence, evidence_tags: [backup, availability],
      description: "Activities to recover from identified incidents are developed and implemented."}
   # ---------------- CC8 Change management ----------------
-  - {ref: CC8.1, category: "Security — Change Management", title: Authorised, tested and approved changes, assessability: partial,
+  - {ref: CC8.1, category: "Security — Change Management", title: "Authorised, tested and approved changes", assessability: partial,
      evidence_tags: [change_management, ci_cd, code_review, testing, dependency],
      description: "Changes to infrastructure, data, software and procedures are authorised, designed, tested, approved and implemented in a controlled way.",
      detection: "CI pipelines, CODEOWNERS, tests and lockfiles are evidence; unpinned images/dependencies and risky CI workflows are potential gaps. Branch protection and approval records require human verification."}
@@ -120,7 +120,7 @@ controls:
   - {ref: A1.1, category: Availability, title: Capacity management, assessability: partial, evidence_tags: [availability, rate_limiting],
      description: "Processing capacity and usage are monitored and managed to meet availability commitments (resource limits, autoscaling).",
      detection: "Missing container resource limits are potential gaps; autoscaling and rate limiting are evidence."}
-  - {ref: A1.2, category: Availability, title: Environmental protections, backup and recovery infrastructure, assessability: partial, evidence_tags: [backup, availability],
+  - {ref: A1.2, category: Availability, title: "Environmental protections, backup and recovery infrastructure", assessability: partial, evidence_tags: [backup, availability],
      description: "Environmental protections, backup processes and recovery infrastructure are designed, implemented and monitored."}
   - {ref: A1.3, category: Availability, title: Recovery plan testing, assessability: requires_human_evidence, evidence_tags: [backup],
      description: "Recovery plan procedures are tested periodically."}

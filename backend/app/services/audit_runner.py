@@ -5,6 +5,7 @@ import logging
 import shutil
 import time
 import uuid
+from urllib.parse import urlsplit
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -119,7 +120,9 @@ def execute_audit(audit_id: uuid.UUID | str) -> str:
                      "default_branch": repo.default_branch}
         snapshot_id = audit.snapshot_id
         branch = audit.branch or repo.default_branch
-        token = _github_token(db, audit.requested_by) if repo.source_type == "github" else None
+        # defence in depth: the GitHub OAuth token is only ever sent to github.com
+        is_github_host = (urlsplit(repo.source_url or "").hostname or "").lower().rstrip(".") == "github.com"
+        token = _github_token(db, audit.requested_by) if repo.source_type == "github" and is_github_host else None
 
     workdir = Path(settings.workspace_dir) / str(audit_id)
     src_dir = workdir / "src"

@@ -99,6 +99,9 @@ def connect_repository(body: ConnectRepoIn, request: Request, p: Principal = Dep
         token = decrypt_str(conn.token_encrypted)
     try:
         parsed = validate_repo_url(body.url)
+        if token and parsed.host != "github.com":
+            # the user's GitHub OAuth token must never be sent to another host
+            raise GitFetchError("GitHub-connected repositories must be hosted on github.com")
         branch = validate_branch(body.branch)
         branches = list_remote_branches(parsed.url, token)
     except GitFetchError as exc:

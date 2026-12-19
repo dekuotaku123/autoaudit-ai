@@ -56,7 +56,7 @@ controls:
   - {ref: A.5.29, category: Organizational, title: Security during disruption, assessability: requires_human_evidence, evidence_tags: [availability], description: "Security is maintained at an appropriate level during disruption."}
   - {ref: A.5.30, category: Organizational, title: ICT readiness for business continuity, assessability: partial, evidence_tags: [backup, availability], description: "ICT readiness is planned, implemented and tested against continuity objectives.",
      detection: "Backups, redundancy and health checks in infrastructure code are evidence."}
-  - {ref: A.5.31, category: Organizational, title: Legal, regulatory and contractual requirements, assessability: requires_human_evidence, evidence_tags: [], description: "Applicable legal, statutory, regulatory and contractual requirements are identified and met."}
+  - {ref: A.5.31, category: Organizational, title: "Legal, regulatory and contractual requirements", assessability: requires_human_evidence, evidence_tags: [], description: "Applicable legal, statutory, regulatory and contractual requirements are identified and met."}
   - {ref: A.5.32, category: Organizational, title: Intellectual property rights, assessability: requires_human_evidence, evidence_tags: [dependency], description: "Procedures protect intellectual property rights (including licence compliance)."}
   - {ref: A.5.33, category: Organizational, title: Protection of records, assessability: requires_human_evidence, evidence_tags: [audit_logging], description: "Records are protected from loss, destruction, falsification and unauthorised access."}
   - {ref: A.5.34, category: Organizational, title: Privacy and protection of PII, assessability: partial, evidence_tags: [pii, data_protection, encryption_at_rest], description: "Requirements for preserving privacy and protecting PII are identified and met.",
@@ -67,7 +67,7 @@ controls:
   # ============ A.6 People controls ============
   - {ref: A.6.1, category: People, title: Screening, assessability: not_assessable, evidence_tags: [], description: "Background verification of candidates."}
   - {ref: A.6.2, category: People, title: Terms and conditions of employment, assessability: not_assessable, evidence_tags: [], description: "Employment agreements state security responsibilities."}
-  - {ref: A.6.3, category: People, title: Awareness, education and training, assessability: not_assessable, evidence_tags: [], description: "Personnel receive security awareness and training."}
+  - {ref: A.6.3, category: People, title: "Awareness, education and training", assessability: not_assessable, evidence_tags: [], description: "Personnel receive security awareness and training."}
   - {ref: A.6.4, category: People, title: Disciplinary process, assessability: not_assessable, evidence_tags: [], description: "A disciplinary process addresses policy violations."}
   - {ref: A.6.5, category: People, title: Responsibilities after termination or change, assessability: not_assessable, evidence_tags: [], description: "Security duties that remain valid after termination are enforced."}
   - {ref: A.6.6, category: People, title: Confidentiality agreements, assessability: not_assessable, evidence_tags: [], description: "Confidentiality or non-disclosure agreements are in place."}
@@ -76,7 +76,7 @@ controls:
   # ============ A.7 Physical controls ============
   - {ref: A.7.1, category: Physical, title: Physical security perimeters, assessability: not_assessable, evidence_tags: [], description: "Perimeters protect areas containing information assets."}
   - {ref: A.7.2, category: Physical, title: Physical entry, assessability: not_assessable, evidence_tags: [], description: "Secure areas are protected by entry controls."}
-  - {ref: A.7.3, category: Physical, title: Securing offices, rooms and facilities, assessability: not_assessable, evidence_tags: [], description: "Physical security for offices and facilities is designed and implemented."}
+  - {ref: A.7.3, category: Physical, title: "Securing offices, rooms and facilities", assessability: not_assessable, evidence_tags: [], description: "Physical security for offices and facilities is designed and implemented."}
   - {ref: A.7.4, category: Physical, title: Physical security monitoring, assessability: not_assessable, evidence_tags: [], description: "Premises are monitored for unauthorised physical access."}
   - {ref: A.7.5, category: Physical, title: Protection against environmental threats, assessability: not_assessable, evidence_tags: [], description: "Protection against natural disasters and physical threats."}
   - {ref: A.7.6, category: Physical, title: Working in secure areas, assessability: not_assessable, evidence_tags: [], description: "Measures for working in secure areas."}
@@ -141,7 +141,7 @@ controls:
   - {ref: A.8.29, category: Technological, title: Security testing in development and acceptance, assessability: partial, evidence_tags: [testing, ci_cd, vulnerability_management], description: "Security testing processes are defined and implemented in the development life cycle.",
      detection: "Security scanners and tests running in CI are evidence."}
   - {ref: A.8.30, category: Technological, title: Outsourced development, assessability: requires_human_evidence, evidence_tags: [], description: "Outsourced system development is directed, monitored and reviewed."}
-  - {ref: A.8.31, category: Technological, title: Separation of development, test and production environments, assessability: partial, evidence_tags: [configuration, debug], description: "Development, testing and production environments are separated and secured.",
+  - {ref: A.8.31, category: Technological, title: "Separation of development, test and production environments", assessability: partial, evidence_tags: [configuration, debug], description: "Development, testing and production environments are separated and secured.",
      detection: "Debug settings and environment-specific configuration hard-coded in source are potential gaps."}
   - {ref: A.8.32, category: Technological, title: Change management, assessability: partial, evidence_tags: [change_management, ci_cd, code_review], description: "Changes to information processing facilities and systems follow change management procedures.",
      detection: "CI, CODEOWNERS and lockfiles are evidence; approval records require human verification."}

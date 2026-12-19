@@ -44,8 +44,8 @@ def to_pdf(report: dict) -> bytes:
     body = ParagraphStyle("body", parent=ss["BodyText"], fontSize=9, leading=12, alignment=TA_LEFT)
     small = ParagraphStyle("small", parent=body, fontSize=7.5, leading=10, textColor=colors.HexColor("#475569"))
     h1 = ParagraphStyle("h1", parent=ss["Heading1"], fontSize=17, spaceAfter=4)
-    h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontSize=13, spaceBefore=10, spaceAfter=6)
-    h3 = ParagraphStyle("h3", parent=ss["Heading3"], fontSize=10, spaceBefore=6, spaceAfter=3)
+    h2 = ParagraphStyle("h2", parent=ss["Heading2"], fontSize=13, spaceBefore=10, spaceAfter=6, keepWithNext=1)
+    h3 = ParagraphStyle("h3", parent=ss["Heading3"], fontSize=10, spaceBefore=6, spaceAfter=3, keepWithNext=1)
     code = ParagraphStyle("code", parent=body, fontName="Courier", fontSize=7, leading=8.5, backColor=colors.HexColor("#f1f5f9"))
     warn = ParagraphStyle("warn", parent=body, backColor=colors.HexColor("#fffbeb"), borderColor=colors.HexColor("#fde68a"),
                           borderWidth=0.5, borderPadding=5, fontSize=8, leading=11)
@@ -99,7 +99,7 @@ def to_pdf(report: dict) -> bytes:
         rows = [["Control", "Title", "Status", "Rationale"]]
         for c in report["control_assessments"]:
             if c["framework"] == fw["id"] and c["assessability"] in ("automatic", "partial"):
-                rows.append([c["ref"], Paragraph(escape(c["title"]), small), c["status"].replace("_", " "), Paragraph(escape(c["rationale"][:500]), small)])
+                rows.append([c["ref"], Paragraph(escape(c["title"]), small), Paragraph(escape(c["status"].replace("_", " ")), small), Paragraph(escape(c["rationale"][:500]), small)])
         t = Table(rows, colWidths=[24 * mm, 45 * mm, 32 * mm, 77 * mm], hAlign="LEFT", repeatRows=1)
         t.setStyle(grid)
         story.append(t)

@@ -39,7 +39,9 @@ class JsonFormatter(logging.Formatter):
             if hasattr(record, key):
                 payload[key] = getattr(record, key)
         if record.exc_info:
-            payload["exc"] = self.formatException(record.exc_info)
+            from app.redaction.patterns import scrub_text  # tracebacks bypass the filter, which only sees the message
+
+            payload["exc"] = scrub_text(self.formatException(record.exc_info))
         return json.dumps(payload, default=str)
 
 
