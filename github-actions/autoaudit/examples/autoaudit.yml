@@ -1,0 +1,39 @@
+# Example: copy to .github/workflows/autoaudit.yml in the repository you want to scan.
+name: Compliance scan
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  # Option A: the reusable workflow (checkout, scan, artifact, optional PR comment).
+  autoaudit:
+    uses: dekuotaku123/autoaudit-ai/.github/workflows/autoaudit-reusable.yml@main
+    permissions:
+      contents: read
+      pull-requests: write   # only needed because comment-on-pr is true
+    with:
+      frameworks: soc2,hipaa
+      fail-on: critical      # default is "none": the scan never blocks merges unless you opt in
+      warn-on: high
+      comment-on-pr: true
+    # secrets:
+    #   gemini-api-key: ${{ secrets.GEMINI_API_KEY }}   # optional; sends REDACTED excerpts to Gemini
+
+  # Option B: the composite action directly, inside your own job.
+  # autoaudit-inline:
+  #   runs-on: ubuntu-latest
+  #   steps:
+  #     - uses: actions/checkout@v4
+  #       with: { path: src, persist-credentials: false }
+  #     - id: audit
+  #       uses: dekuotaku123/autoaudit-ai/github-actions/autoaudit@main
+  #       with:
+  #         path: src
+  #         fail-on: high
+  #     - run: echo "outcome=${{ steps.audit.outputs.outcome }} critical=${{ steps.audit.outputs.critical }}"

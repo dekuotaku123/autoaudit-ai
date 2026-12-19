@@ -1,0 +1,180 @@
+name: AutoAudit.AI compliance scan
+description: >-
+  Scan the checked-out repository for SOC 2 / HIPAA / ISO 27001 evidence gaps and security findings
+  with AutoAudit.AI. Compliance assistance only; this does not certify compliance.
+author: AutoAudit.AI
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: Directory to scan, relative to the workspace.
+    default: "."
+  frameworks:
+    description: Comma-separated frameworks (soc2, hipaa, iso27001).
+    default: "soc2,hipaa,iso27001"
+  fail-on:
+    description: Fail the step when findings at or above this severity exist (critical, high, medium, low, none).
+    default: "none"
+  warn-on:
+    description: Emit a warning when findings at or above this severity exist (critical, high, medium, low, none).
+    default: "medium"
+  out-dir:
+    description: Directory (relative to the workspace) that receives the reports.
+    default: "autoaudit-report"
+  pdf:
+    description: Also render a PDF report ("true"/"false").
+    default: "false"
+  osv:
+    description: Query OSV.dev for dependency advisories ("true"/"false"). Sends package names and versions only.
+    default: "true"
+  gemini-api-key:
+    description: >-
+      Optional Gemini API key. When set, redacted code excerpts are sent to the Gemini API for control
+      analysis. When empty, the scan runs in deterministic mode and nothing leaves the runner except OSV lookups.
+    default: ""
+  image:
+    description: >-
+      Prebuilt AutoAudit.AI backend image (e.g. ghcr.io/OWNER/autoaudit-backend:TAG). When empty, the image is
+      built from this action's source, which takes several minutes.
+    default: ""
+  upload-artifact:
+    description: Upload the report directory as a workflow artifact ("true"/"false").
+    default: "true"
+  artifact-name:
+    description: Name of the uploaded artifact.
+    default: "autoaudit-report"
+
+outputs:
+  outcome:
+    description: "Policy outcome: pass, warn or fail."
+    value: ${{ steps.scan.outputs.outcome }}
+  total:
+    description: Total number of findings.
+    value: ${{ steps.scan.outputs.total }}
+  critical:
+    description: Number of critical findings.
+    value: ${{ steps.scan.outputs.critical }}
+  high:
+    description: Number of high findings.
+    value: ${{ steps.scan.outputs.high }}
+  medium:
+    description: Number of medium findings.
+    value: ${{ steps.scan.outputs.medium }}
+  report-dir:
+    description: Absolute path of the report directory on the runner.
+    value: ${{ steps.scan.outputs.report-dir }}
+
+runs:
+  using: composite
+  steps:
+    - name: Validate inputs
+      shell: bash
+      env:
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_WARN_ON: ${{ inputs.warn-on }}
+        IN_FRAMEWORKS: ${{ inputs.frameworks }}
+        IN_PATH: ${{ inputs.path }}
+        IN_OUT_DIR: ${{ inputs.out-dir }}
+      run: |
+        set -euo pipefail
+        for v in "$IN_FAIL_ON" "$IN_WARN_ON"; do
+          case "$v" in critical|high|medium|low|none) ;; *) echo "::error::invalid threshold '$v'"; exit 2 ;; esac
+        done
+        IFS=',' read -ra fws <<< "$IN_FRAMEWORKS"
+        for f in "${fws[@]}"; do
+          case "$(echo "$f" | tr -d ' ')" in soc2|hipaa|iso27001) ;; *) echo "::error::unknown framework '$f'"; exit 2 ;; esac
+        done
+        # Both paths must stay inside the workspace.
+        for p in "$IN_PATH" "$IN_OUT_DIR"; do
+          case "$p" in /*|..|../*|*/../*|*/..) echo "::error::path '$p' must be relative to the workspace"; exit 2 ;; esac
+        done
+        [ -d "$GITHUB_WORKSPACE/$IN_PATH" ] || { echo "::error::'$IN_PATH' is not a directory"; exit 2; }
+
+    - name: Prepare AutoAudit.AI image
+      id: image
+      shell: bash
+      env:
+        IN_IMAGE: ${{ inputs.image }}
+        ACTION_ROOT: ${{ github.action_path }}/../..
+      run: |
+        set -euo pipefail
+        if [ -n "$IN_IMAGE" ]; then
+          docker image inspect "$IN_IMAGE" >/dev/null 2>&1 || docker pull --quiet "$IN_IMAGE"
+          echo "ref=$IN_IMAGE" >> "$GITHUB_OUTPUT"
+        else
+          echo "Building the AutoAudit.AI backend image from the action source (set 'image' to skip this)."
+          docker build --quiet -f "$ACTION_ROOT/backend/Dockerfile" -t autoaudit-action:local "$ACTION_ROOT" >/dev/null
+          echo "ref=autoaudit-action:local" >> "$GITHUB_OUTPUT"
+        fi
+
+    - name: Run scan
+      id: scan
+      shell: bash
+      env:
+        IMAGE: ${{ steps.image.outputs.ref }}
+        IN_PATH: ${{ inputs.path }}
+        IN_OUT_DIR: ${{ inputs.out-dir }}
+        IN_FRAMEWORKS: ${{ inputs.frameworks }}
+        IN_FAIL_ON: ${{ inputs.fail-on }}
+        IN_WARN_ON: ${{ inputs.warn-on }}
+        IN_PDF: ${{ inputs.pdf }}
+        IN_OSV: ${{ inputs.osv }}
+        GEMINI_API_KEY: ${{ inputs.gemini-api-key }}
+        REPO_NAME: ${{ github.repository }}
+        BRANCH: ${{ github.head_ref || github.ref_name }}
+      run: |
+        set -uo pipefail
+        out="$GITHUB_WORKSPACE/$IN_OUT_DIR"
+        mkdir -p "$out"
+        extra=()
+        [ "$IN_PDF" = "true" ] && extra+=(--pdf)
+        [ "$IN_OSV" = "true" ] || extra+=(--no-osv)
+        [ -n "$GEMINI_API_KEY" ] || extra+=(--no-llm)
+        # The repository is mounted read-only and its code is never executed. The container runs as the
+        # runner's uid so the report files it writes stay owned by the runner.
+        docker run --rm --network bridge \
+          --user "$(id -u):$(id -g)" -e HOME=/tmp \
+          -e GIT_CONFIG_COUNT=1 -e GIT_CONFIG_KEY_0=safe.directory -e GIT_CONFIG_VALUE_0='*' \
+          -e GEMINI_API_KEY -e LOG_LEVEL=WARNING \
+          -v "$GITHUB_WORKSPACE/$IN_PATH:/scan:ro" -v "$out:/out" \
+          "$IMAGE" python -m app.cli scan /scan --out-dir /out \
+            --frameworks "$IN_FRAMEWORKS" --fail-on "$IN_FAIL_ON" --warn-on "$IN_WARN_ON" \
+            --name "$REPO_NAME" --commit "$GITHUB_SHA" --branch "$BRANCH" "${extra[@]}"
+        rc=$?
+        report="$out/autoaudit-report.json"
+        if [ ! -f "$report" ]; then
+          echo "::error::AutoAudit.AI produced no report (exit $rc)"
+          exit "$rc"
+        fi
+        if ! outputs="$(python3 - "$report" "$out" <<'PY'
+        import json, sys
+        r = json.load(open(sys.argv[1], encoding="utf-8"))
+        es, pol = r["executive_summary"], r["policy"]
+        print(f"outcome={pol['outcome']}")
+        for k in ("critical", "high", "medium"):
+            print(f"{k}={int(es[k])}")
+        print(f"total={int(es['total_findings'])}")
+        print(f"report-dir={sys.argv[2]}")
+        PY
+        )"; then
+          echo "::error::could not read the AutoAudit.AI report summary"
+          exit 3
+        fi
+        echo "$outputs" >> "$GITHUB_OUTPUT"
+        [ -f "$out/autoaudit-summary.md" ] && cat "$out/autoaudit-summary.md" >> "$GITHUB_STEP_SUMMARY"
+        outcome="$(echo "$outputs" | sed -n 's/^outcome=//p')"
+        case "$outcome" in
+          fail) echo "::error title=AutoAudit.AI::findings at or above '$IN_FAIL_ON' (see the job summary)" ;;
+          warn) echo "::warning title=AutoAudit.AI::findings at or above '$IN_WARN_ON' (see the job summary)" ;;
+        esac
+        exit "$rc"
+
+    - name: Upload report
+      if: always() && inputs.upload-artifact == 'true' && steps.scan.outputs.report-dir != ''
+      uses: actions/upload-artifact@v4
+      with:
+        name: ${{ inputs.artifact-name }}
+        path: ${{ steps.scan.outputs.report-dir }}
+        retention-days: 30

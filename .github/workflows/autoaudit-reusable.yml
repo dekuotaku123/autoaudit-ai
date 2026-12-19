@@ -1,0 +1,109 @@
+# Reusable AutoAudit.AI scan. Call it from another repository:
+#
+#   jobs:
+#     compliance:
+#       uses: dekuotaku123/autoaudit-ai/.github/workflows/autoaudit-reusable.yml@main
+#       with:
+#         fail-on: high
+#       secrets:
+#         gemini-api-key: ${{ secrets.GEMINI_API_KEY }}   # optional
+#
+# Permissions: the job only needs `contents: read`. Pull-request comments are opt-in
+# (`comment-on-pr: true`) and then also need `pull-requests: write` in the caller.
+name: AutoAudit.AI (reusable)
+
+on:
+  workflow_call:
+    inputs:
+      frameworks:
+        type: string
+        default: "soc2,hipaa,iso27001"
+      fail-on:
+        type: string
+        default: "none"
+      warn-on:
+        type: string
+        default: "medium"
+      path:
+        type: string
+        default: "."
+      pdf:
+        type: boolean
+        default: false
+      osv:
+        type: boolean
+        default: true
+      image:
+        description: Prebuilt backend image; empty builds it from source.
+        type: string
+        default: ""
+      comment-on-pr:
+        type: boolean
+        default: false
+      autoaudit-repository:
+        description: Repository that holds the AutoAudit.AI action (pin a fork here if you use one).
+        type: string
+        default: "dekuotaku123/autoaudit-ai"
+      autoaudit-ref:
+        description: Tag, branch or commit SHA of the AutoAudit.AI action. Pin a SHA for reproducible scans.
+        type: string
+        default: "main"
+    secrets:
+      gemini-api-key:
+        required: false
+    outputs:
+      outcome:
+        value: ${{ jobs.scan.outputs.outcome }}
+      critical:
+        value: ${{ jobs.scan.outputs.critical }}
+      high:
+        value: ${{ jobs.scan.outputs.high }}
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: read
+      pull-requests: write   # used only when comment-on-pr is true
+    outputs:
+      outcome: ${{ steps.audit.outputs.outcome }}
+      critical: ${{ steps.audit.outputs.critical }}
+      high: ${{ steps.audit.outputs.high }}
+    steps:
+      # The scanned code and the action live in sibling folders so the scan never includes the action itself.
+      - uses: actions/checkout@v4
+        with:
+          path: scan-target
+          persist-credentials: false
+
+      # The action ships in the AutoAudit.AI repository, so check that out next to the scanned code.
+      - uses: actions/checkout@v4
+        with:
+          repository: ${{ inputs.autoaudit-repository }}
+          ref: ${{ inputs.autoaudit-ref }}
+          path: .autoaudit-action
+          persist-credentials: false
+
+      - id: audit
+        uses: ./.autoaudit-action/github-actions/autoaudit
+        with:
+          path: scan-target/${{ inputs.path }}
+          frameworks: ${{ inputs.frameworks }}
+          fail-on: ${{ inputs.fail-on }}
+          warn-on: ${{ inputs.warn-on }}
+          pdf: ${{ inputs.pdf }}
+          osv: ${{ inputs.osv }}
+          image: ${{ inputs.image }}
+          gemini-api-key: ${{ secrets.gemini-api-key }}
+
+      - name: Comment summary on the pull request
+        if: always() && inputs.comment-on-pr && github.event_name == 'pull_request' && steps.audit.outputs.report-dir != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SUMMARY: ${{ steps.audit.outputs.report-dir }}/autoaudit-summary.md
+        run: gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file "$SUMMARY" --edit-last --create-if-none

@@ -23,7 +23,7 @@ _Last updated: 2026-12-19._ This file records what is built, what has been verif
 | CLI (`python -m app.cli scan`) with fail-on/warn-on policy | ✅ Tested locally |
 | Frontend (React + TS + Tailwind + Radix + Recharts, light/dark) | ✅ Built, typechecked, unit-tested; UI E2E (Playwright) **passes end-to-end** |
 | Docker images + docker-compose (db, redis, api, worker, web/nginx) | ✅ Full stack runs locally |
-| GitHub Actions (composite action, reusable workflow, repo CI) | ⏳ Pending (folders exist, files not written) |
+| GitHub Actions (composite action, reusable workflow, example, repo CI) | ✅ Written, linted (actionlint 1.7.12), and the action's scan step run locally. ⚠️ Not yet run on GitHub |
 | Docs (README, ARCHITECTURE, SECURITY, REDACTION, SEVERITY, FRAMEWORKS, DEPLOYMENT) | ⏳ Pending |
 | Demo mode seed script | ⏳ Pending (`DEMO_MODE` setting and `is_demo` flag exist) |
 | Screenshots | ✅ 14 screenshots in `docs/screenshots/` (captured by the UI E2E run against the real stack) |
@@ -44,6 +44,9 @@ All runs were on Windows 11 + Docker Desktop. Backend tests ran inside the `auto
 | UI E2E (Playwright/Chromium in `mcr.microsoft.com/playwright:v1.49.1-noble`, against the compose stack via nginx) | `frontend/e2e/ui-e2e.mjs` | Passed: login redirect, register (weak password rejected), empty states, ZIP upload, start audit, live progress → completed, findings filters, finding detail shows `[REDACTED:…]` with no raw key, triage (justification enforced), controls, report + PDF download, compare empty state, dashboard, frameworks, settings, dark theme. Sign-out also passes: it reaches `/login` and `/api/auth/me` then returns 401. **Result: `UI E2E PASSED`.** |
 | Docker images | `docker compose build api web` | both built |
 | Full-stack API smoke via nginx (`scripts/api_smoke.sh http://127.0.0.1:8080`) | upload sample ZIP → Celery audit → poll → findings → exports | status `completed` 100%; **67 findings** (5 critical, 37 high on dashboard); PDF 66,896 B, JSON 550,298 B, HTML 143,509 B |
+| actionlint (incl. shellcheck) on `.github/workflows/*` | `docker run rhysd/actionlint` | exit 0 |
+| Composite action scan step, run locally under Git Bash with simulated `GITHUB_*` env against a copy of the sample repo | script extracted from `action.yml` | `fail-on: none` → outcome `warn`, exit 0, `::warning`; `fail-on: critical` → outcome `fail`, exit 1, `::error`. Outputs: 64 findings, 4 critical, 35 high, 12 medium (OSV off). Job summary written. No planted dummy secret in any report file. Invalid threshold, framework, `../` path and absolute out-dir are all rejected (exit 2) |
+| CI backend test invocation (`--user 0 -p no:cacheprovider`) | `pytest tests/unit tests/security` | **91 passed** |
 | CLI scan of sample repo (earlier build) | `python -m app.cli scan sample_repositories/vulnerable-clinic-app` | `completed`; all scanners `completed`; README prompt-injection flagged |
 
 The integration tests cover:
@@ -74,6 +77,9 @@ The integration tests cover:
 12. Dedup merged two different rules from the same scanner (DKR-001 and DKR-002). Fix: same-source/different-rule guard.
 13. vitest 2 bundled vite 5, causing a type conflict. Fix: vitest 3.0.5.
 14. Sign-out left a stale signed-in user in the UI, because `queryClient.clear()` detached the mounted `me` observer. Fix: set `me` to null in place and remove the other cached queries. Found by the UI E2E test.
+15. `action.yml` failed to parse: an unquoted `description: Policy outcome: …` (the colon ends the plain scalar). Fix: quote it. Found by a YAML parse check.
+16. When the action's report-summary parse failed, the step exited 0 with empty outputs. Fix: that failure is now fatal (exit 3, `::error`). Found by the local run.
+17. In the reusable workflow, scanning `.` would also have scanned the action checkout, including the vulnerable sample repo. Fix: the scanned code goes into `scan-target/` and the action into `.autoaudit-action/`.
 
 ---
 
@@ -81,7 +87,7 @@ The integration tests cover:
 
 - **The Gemini path has never been exercised against the real API.** It was tested only with a fake client, because no key was available. Model names (`gemini-2.5-flash`, `gemini-embedding-001`) are configurable through env.
 - **GitHub OAuth was not tested end-to-end against github.com.** No OAuth app was configured. The state signing and the routes are implemented.
-- GitHub Actions workflows haven't been written or run on GitHub yet.
+- The GitHub Actions workflows haven't run on GitHub yet. Not exercised: `docker/build-push-action` GHA caching, `actions/upload-artifact` inside the composite action, the `gh pr comment --edit-last --create-if-none` PR comment, and the cross-repo checkout in the reusable workflow (it defaults to `dekuotaku123/autoaudit-ai@main`). Building the image inside the action without `image:` takes several minutes; no prebuilt image is published to GHCR yet.
 - Static analysis has false positives and negatives. Organizational controls (policies, training, vendor management) can't be assessed from code and are marked "requires human verification".
 - Evidence coverage % is **not** a compliance percentage.
 - No hosted deployment has been done. Hosting-provider limits still need to be researched for `DEPLOYMENT.md`.
@@ -90,11 +96,7 @@ The integration tests cover:
 
 ## 5. Pending tasks (next session)
 
-1. GitHub Actions:
-   - `github-actions/autoaudit/action.yml` (composite, runs the CLI)
-   - a reusable workflow and an example workflow
-   - `.github/workflows/ci.yml` (backend + frontend tests)
-   - document token scopes and permissions
+1. Push and confirm that `ci.yml` passes on GitHub. Optionally publish the backend image to GHCR so callers can set `image:`.
 2. Docs: README plus `docs/ARCHITECTURE.md`, `SECURITY.md`, `REDACTION.md`, `SEVERITY.md`, `FRAMEWORKS.md`, `DEPLOYMENT.md`.
 3. Demo-mode seed script (demo user, sample repo, real audit, labeled demo).
 4. Visual check of the rendered PDF report.
@@ -131,6 +133,7 @@ frontend/             React + TypeScript SPA, nginx config, Dockerfile, unit tes
 sample_repositories/  vulnerable-clinic-app (intentionally vulnerable; DUMMY credentials only)
 scripts/              dev-cli.sh, api_smoke.sh, make_sample_zip.py
 docs/screenshots/     UI screenshots (generated by the UI E2E script)
-github-actions/       composite action (pending)
+github-actions/       composite action (action.yml, README with token scopes, examples/)
+.github/workflows/    ci.yml (backend+frontend+action smoke), autoaudit-reusable.yml
 docker-compose*.yml   local / single-host deployment
 ```

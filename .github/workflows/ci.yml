@@ -1,0 +1,104 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    name: Backend tests (unit, security, e2e, integration)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Build backend image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: backend/Dockerfile
+          tags: autoaudit-backend:latest
+          load: true
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Start PostgreSQL (pgvector) and Redis
+        run: docker compose up -d --wait db redis
+
+      - name: Run backend tests
+        env:
+          MSYS_NO_PATHCONV: "1"
+        run: |
+          docker run --rm --network autoaudit_default \
+            -v "$PWD/backend:/app" -v "$PWD/compliance_controls:/app/compliance_controls:ro" \
+            -v "$PWD/sample_repositories:/samples:ro" -w /app --user 0 \
+            -e SAMPLE_REPO=/samples/vulnerable-clinic-app -e AUTOAUDIT_CONTROLS_DIR=/app/compliance_controls \
+            -e REDIS_URL=redis://redis:6379/1 \
+            autoaudit-backend:latest python -m pytest tests -q -p no:cacheprovider
+
+      # Smoke-test the composite action on the intentionally vulnerable sample repository.
+      - name: AutoAudit.AI action (sample repository)
+        id: audit
+        uses: ./github-actions/autoaudit
+        with:
+          path: sample_repositories/vulnerable-clinic-app
+          image: autoaudit-backend:latest
+          osv: "false"
+          pdf: "true"
+          fail-on: none
+          artifact-name: autoaudit-sample-report
+
+      - name: Check action outputs
+        env:
+          TOTAL: ${{ steps.audit.outputs.total }}
+          CRITICAL: ${{ steps.audit.outputs.critical }}
+          OUTCOME: ${{ steps.audit.outputs.outcome }}
+          DIR: ${{ steps.audit.outputs.report-dir }}
+        run: |
+          echo "outcome=$OUTCOME total=$TOTAL critical=$CRITICAL"
+          test "$TOTAL" -gt 0
+          test "$CRITICAL" -gt 0
+          test "$OUTCOME" = warn
+          for f in autoaudit-report.json autoaudit-report.html autoaudit-summary.md autoaudit-report.pdf; do
+            test -s "$DIR/$f"
+          done
+          # Planted dummy secrets must never reach any report file.
+          ! grep -rqE 'AKIAZ7DUMMYTESTKEY01|sk_live_DUMMY|Pa55w0rd-dummy' "$DIR"
+
+      - name: Stop services
+        if: always()
+        run: docker compose down -v
+
+  frontend:
+    name: Frontend (typecheck, unit tests, build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npx tsc -b
+      - run: npx vitest run
+      - run: npm run build
