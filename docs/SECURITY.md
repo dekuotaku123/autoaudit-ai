@@ -282,8 +282,9 @@ The compose defaults are for local development: `APP_ENV=development` and a deve
 
 ## Known limitations
 
-- **The Gemini path has never run against the real API.** It was tested only with a fake client. The prompt-injection and citation checks are verified in tests, but the behaviour of the real model is not.
-- **GitHub OAuth has not been tested end-to-end against github.com.**
+- **LLM output is not deterministic.** The Gemini path has been run against the real API and every accepted claim must cite lines that exist, but the model can still miss issues or judge a control differently between runs. LLM findings always require human review.
+- **GitHub OAuth tokens must not expire.** Only the access token is stored (encrypted); there is no refresh-token handling, so the OAuth App must have "Expire user access tokens" turned off.
+- **OAuth callback in access logs.** The uvicorn access log masks `code`, `state` and similar query values (`AccessLogQueryFilter`).
 - **DNS rebinding** between the URL check and git's own lookup is a residual SSRF risk. The host allow-list is the main control.
 - **Redaction is pattern-based.** Some secrets may not be detected. See [REDACTION.md](REDACTION.md).
 - **No token revocation.** JWTs are stateless. Logout removes the cookie, but a token copied elsewhere stays valid until it expires (8 hours by default).

@@ -27,3 +27,14 @@ def test_embedding_inputs_are_scrubbed():
     assert _outbound_safe(clean) == clean
     leaked = f'AWS_ACCESS_KEY_ID = "{AWS_KEY}"\n'
     assert AWS_KEY not in _outbound_safe(leaked)
+
+
+def test_access_log_masks_oauth_code_and_state():
+    from app.core.logging import AccessLogQueryFilter
+
+    rec = logging.LogRecord("uvicorn.access", logging.INFO, __file__, 1, '%s - "%s %s HTTP/%s" %d', (
+        "1.2.3.4:0", "GET", "/api/github/callback?code=abc123secret&iss=https%3A%2F%2Fgithub.com&state=xyz.nonce.mac", "1.1", 302), None)
+    AccessLogQueryFilter().filter(rec)
+    line = rec.getMessage()
+    assert "abc123secret" not in line and "xyz.nonce.mac" not in line
+    assert "code=[REDACTED]" in line and "iss=https" in line

@@ -15,7 +15,8 @@ _Last updated: 2026-12-19 (session 2)._ This file records what is built, what ha
 | Scanners: custom rules, Python AST, Semgrep 1.101.0, Bandit 1.8.0, Gitleaks 8.21.2, OSV dependency advisories, IaC (Docker/Compose/K8s/Terraform), CI config | ✅ Implemented and tested |
 | Redaction (secrets + PII, before indexing/LLM/report/logs) | ✅ Implemented and tested |
 | Indexing (Python AST, tree-sitter JS/TS, chunking, pgvector, incremental reuse) | ✅ Implemented and tested |
-| RAG + Gemini structured output + citation verification | ✅ Implemented. ⚠️ Tested only with a fake LLM client (no `GEMINI_API_KEY` available) |
+| RAG + Gemini structured output + citation verification | ✅ Verified against the real Gemini API (`gemini-3.5-flash-lite`, `gemini-embedding-2`): sample audit, 25 controls, 45 LLM findings all citation-verified, 0 rejected, 1 retried 429 |
+| GitHub OAuth (connect, list repos, private clone) | ✅ Verified against github.com: OAuth connect, repo listing, branch listing and a private-repo clone; token not written to `.git` |
 | Deterministic fallback (no API key) | ✅ Default mode and verified |
 | Framework catalogues: SOC 2 (61), HIPAA (46), ISO 27001 (93) controls (paraphrased, attributed) | ✅ |
 | Reports: JSON / HTML / PDF / Markdown, remediation plan, comparison | ✅ (PDF layout reviewed page by page; two layout bugs fixed, see §3) |
@@ -99,14 +100,18 @@ The integration tests cover:
 31. Embedding requests skipped the outbound secret check that LLM prompts get. Fix: each input is checked and scrubbed. Test added.
 32. Five `.env` settings (`GIT_ALLOWED_HOSTS`, `MAX_UPLOAD_MB`, `LLM_*`) were never passed into the containers. Fix: added to `docker-compose.yml`.
 33. Demo seeding ran before uvicorn, so a slow or failing seed could fail the healthcheck and stop the stack. Fix: it runs in the background and a failure is only logged; the healthcheck has a 60 s start period.
+34. The default Gemini model (`gemini-2.5-flash`) had been retired (404), so every LLM call would have failed. Fix: default `gemini-3.5-flash-lite` (about 2 s per call; `gemini-3.8-flash` took about 115 s and timed out once) and `gemini-embedding-2`. Found on the first real-API run.
+35. Application logs from audits were lost in the Celery worker (its stdout proxy swallowed the JSON handler's output). Fix: log to the real stdout and disable Celery's stdout redirection.
+36. The LLM can report one issue under several controls, which produced duplicate findings. Fix: merge by title and cited location, mapped to all those controls. Unit test added.
+37. The uvicorn access log recorded the OAuth `code` and `state` from the callback URL. Fix: masked by a log filter. Test added.
 
 ---
 
 ## 4. Known limitations (honest)
 
-- **The Gemini path has never been exercised against the real API.** It was tested only with a fake client, because no key was available. Model names (`gemini-2.5-flash`, `gemini-embedding-001`) are configurable through env.
-- **GitHub OAuth was not tested end-to-end against github.com.** No OAuth app was configured. The state signing and the routes are implemented.
 - The GitHub Actions workflows haven't run on GitHub yet. Not exercised: `docker/build-push-action` GHA caching, `actions/upload-artifact` inside the composite action, the `gh pr comment --edit-last --create-if-none` PR comment, and the cross-repo checkout in the reusable workflow (it defaults to `dekuotaku123/autoaudit-ai@main`). Building the image inside the action without `image:` takes several minutes; no prebuilt image is published to GHCR yet.
+- **Gemini free tier:** calls are spaced at 30/min, 2 concurrent; an occasional 429 is retried. A full sample audit spends about 2 minutes in the LLM stage (25 controls). The LLM's judgement is not deterministic between runs.
+- **GitHub OAuth tokens must not expire:** the backend stores only the access token and has no refresh-token handling, so the OAuth App must have "Expire user access tokens" turned off.
 - Static analysis has false positives and negatives. Organizational controls (policies, training, vendor management) can't be assessed from code and are marked "requires human verification".
 - Evidence coverage % is **not** a compliance percentage.
 - **Adding an existing user to an organization does not work.** Registration always creates a personal organization, and `POST /api/org/members` rejects users who already have one (409). A consent-based invite flow is needed; it is not built.
@@ -120,7 +125,7 @@ The integration tests cover:
 1. Push, and confirm that `ci.yml` passes on GitHub. Optionally publish the backend image to GHCR so callers can set `image:`.
 2. Upload the demo video to YouTube and replace `REPLACE_WITH_VIDEO_ID` in the README.
 3. Organization invites (see Known limitations).
-4. Exercise Gemini and GitHub OAuth against the real services once credentials are available.
+4. Refresh-token support for GitHub OAuth Apps with expiring tokens.
 
 ## 6. How to run (current state)
 

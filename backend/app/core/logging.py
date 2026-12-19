@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 import sys
 from datetime import datetime, timezone
 
@@ -24,6 +25,20 @@ class SecretScrubFilter(logging.Filter):
         if cleaned != msg:
             record.msg = cleaned
             record.args = None
+        return True
+
+
+_SENSITIVE_QUERY = re.compile(r"(?i)\b(code|state|token|access_token|password)=[^&\s\"]+")
+
+
+class AccessLogQueryFilter(logging.Filter):
+    """Masks OAuth codes/state and similar values in uvicorn's access log (the request line includes the query string)."""
+
+    def filter(self, record: logging.LogRecord) -> bool:  # noqa: A003
+        if isinstance(record.args, tuple) and len(record.args) >= 3 and isinstance(record.args[2], str):
+            args = list(record.args)
+            args[2] = _SENSITIVE_QUERY.sub(r"\1=[REDACTED]", args[2])
+            record.args = tuple(args)
         return True
 
 
@@ -52,12 +67,14 @@ def configure_logging(level: str = "INFO") -> None:
     global _configured
     if _configured:
         return
-    handler = logging.StreamHandler(sys.stdout)
+    # sys.__stdout__: Celery replaces sys.stdout in worker processes with a proxy that loops back into logging
+    handler = logging.StreamHandler(sys.__stdout__ or sys.stdout)
     handler.setFormatter(JsonFormatter())
     handler.addFilter(SecretScrubFilter())
     root = logging.getLogger()
     root.handlers[:] = [handler]
     root.setLevel(level.upper())
+    logging.getLogger("uvicorn.access").addFilter(AccessLogQueryFilter())
     for noisy in ("httpx", "httpcore", "urllib3", "google_genai"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     _configured = True

@@ -62,8 +62,8 @@ from the image by `.dockerignore`, so **a variable only reaches the api and work
 | `POSTGRES_PASSWORD` | `autoaudit-local-dev` | Used both to initialise the `db` container and in the backend `DATABASE_URL`. Postgres only applies it when the `pgdata` volume is first created |
 | `LLM_PROVIDER` | `gemini` | `gemini` or `none`. `none` forces deterministic mode |
 | `GEMINI_API_KEY` | empty | Optional. Empty means deterministic mode: no LLM review, local hashing embeddings |
-| `GEMINI_MODEL` | `gemini-2.5-flash` | Model for control review |
-| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-001` | Embedding model when a key is configured |
+| `GEMINI_MODEL` | `gemini-3.5-flash-lite` | Model for control review |
+| `GEMINI_EMBEDDING_MODEL` | `gemini-embedding-2` | Embedding model when a key is configured |
 | `CORS_ORIGINS` | `http://localhost:8080,http://localhost:5173` | Comma-separated origins allowed by the API's CORS middleware. Set to your public origin |
 | `FRONTEND_URL` | `http://localhost:8080` | Where the GitHub OAuth callback redirects the browser afterwards (`<FRONTEND_URL>/repositories?github=connected`) |
 | `ALLOW_REGISTRATION` | `true` | `false` makes `POST /api/auth/register` return 403 |
@@ -143,9 +143,11 @@ lower limits, uploads near `MAX_UPLOAD_MB` will fail at the proxy.
 
 Without it, users can still add public repositories by URL and upload ZIP files.
 
-1. Create an OAuth App at https://github.com/settings/developers.
-2. Homepage URL: your site, e.g. `https://audit.example.com`.
-3. Authorization callback URL: `https://audit.example.com/api/github/callback` (path `/api/github/callback`).
+1. Create an **OAuth App** (not a GitHub App) at https://github.com/settings/applications/new.
+2. Homepage URL: your site, e.g. `https://audit.example.com` (locally: `http://localhost:8080`).
+3. Redirect URI (older forms call it "Authorization callback URL"): `https://audit.example.com/api/github/callback`
+   (locally: `http://localhost:8080/api/github/callback`). Leave wildcard matching and device flow off.
+   **Turn off "Expire user access tokens"**: the backend has no refresh-token handling.
 4. Put the client id and secret in `GITHUB_CLIENT_ID` / `GITHUB_CLIENT_SECRET`, set `GITHUB_OAUTH_REDIRECT_URL`
    to the same callback URL and `FRONTEND_URL` to the site origin, then `docker compose up -d`.
 

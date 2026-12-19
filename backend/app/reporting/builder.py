@@ -97,17 +97,28 @@ def build_findings(ctx: "AuditContext") -> list[dict]:
             "requires_human_review": issue.confidence == "low",
             "extra": {k: v for k, v in issue.extra.items() if k in ("advisory", "aliases", "package", "version", "gitleaks_rule", "llm_corroborated", "pattern")},
         })
+    # The LLM is asked per control, so one issue can come back under several controls: merge those that share
+    # title + cited location into a single finding mapped to all of them (highest severity wins; the fingerprint is
+    # that of the lowest control id, so it is stable across audits).
+    groups: dict[tuple, list] = {}
     for lf in ctx.llm_findings:
         c = lf.citations[0] if lf.citations else None
+        key = (lf.title.strip().lower(), c.file_path if c else None, c.start_line if c else None, lf.validation_status)
+        groups.setdefault(key, []).append(lf)
+    for group in groups.values():
+        group.sort(key=lambda f: f.control_id)
+        lf = max(group, key=lambda f: SEVERITY_RANK[f.severity])
+        control_ids = list(dict.fromkeys(f.control_id for f in group))
+        c = lf.citations[0] if lf.citations else None
         findings.append({
-            "fingerprint": lf.fingerprint, "origin": "llm", "source": "gemini", "sources": ["gemini"], "rule_id": f"LLM:{lf.control_id}",
+            "fingerprint": group[0].fingerprint, "origin": "llm", "source": "gemini", "sources": ["gemini"], "rule_id": f"LLM:{lf.control_id}",
             "related_rule_ids": [], "title": lf.title, "description": lf.description, "severity": lf.severity,
             "confidence": lf.confidence, "status": lf.status, "validation_status": lf.validation_status,
             "file_path": c.file_path if c else None, "start_line": c.start_line if c else None, "end_line": c.end_line if c else None,
             "evidence_snippet": lf.snippet, "snippet_start_line": c.start_line if c else None, "reasoning": lf.reasoning,
             "impact": lf.impact, "remediation": lf.remediation, "cwe": None, "tags": ["llm"], "references": [],
             "suppressed": lf.validation_status != "verified_citation", "suppression_reason": lf.rejection_reason,
-            "controls": _control_refs([lf.control_id], controls_by_id), "requires_human_review": True,
+            "controls": _control_refs(control_ids, controls_by_id), "requires_human_review": True,
             "extra": {"quote": c.quote if c else None, "rejection_reason": lf.rejection_reason},
         })
     # order: severity, confidence, path

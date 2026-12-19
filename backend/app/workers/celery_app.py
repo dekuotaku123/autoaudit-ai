@@ -25,6 +25,7 @@ celery.conf.update(
     broker_connection_retry_on_startup=True,
     broker_transport_options={"visibility_timeout": 4 * 3600},
     worker_hijack_root_logger=False,
+    worker_redirect_stdouts=False,     # app logging writes JSON to the real stdout (see app.core.logging)
 )
 
 app = celery  # `celery -A app.workers.celery_app worker`

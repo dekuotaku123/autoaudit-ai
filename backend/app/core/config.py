@@ -74,8 +74,8 @@ class Settings(BaseSettings):
     # --- LLM / embeddings ------------------------------------------------
     llm_provider: Literal["gemini", "none"] = "gemini"
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-2.5-flash"
-    gemini_embedding_model: str = "gemini-embedding-001"
+    gemini_model: str = "gemini-3.5-flash-lite"
+    gemini_embedding_model: str = "gemini-embedding-2"
     embedding_dim: int = 768
     llm_timeout_s: int = 90
     llm_max_retries: int = 3
