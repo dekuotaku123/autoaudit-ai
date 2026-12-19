@@ -5,6 +5,8 @@
 //   python scripts/make_sample_zip.py sample_repositories/vulnerable-clinic-app /tmp/clinic.zip
 //   npm i playwright@1.49.1 && npx playwright install chromium
 //   BASE_URL=http://localhost:8080 SAMPLE_ZIP=/tmp/clinic.zip OUT_DIR=./demo-video node scripts/record_demo.mjs
+//   Optional GitHub OAuth segment: GITHUB_STATE=<storage-state JSON signed in to GitHub> (delete it afterwards).
+//   Prints "MARK audit-start/audit-done <seconds>" so the waiting segment can be sped up with ffmpeg.
 //
 // Output: OUT_DIR/autoaudit-demo.webm (1600x900). YouTube accepts .webm directly.
 import { chromium } from "playwright";
@@ -18,10 +20,18 @@ const REPO_URL = process.env.REPO_URL ?? "github.com/dekuotaku123/autoaudit-ai";
 const W = 1600, H = 900;
 fs.mkdirSync(OUT, { recursive: true });
 
+// GITHUB_STATE (optional): a Playwright storage-state file signed in to GitHub, so the OAuth step can be shown.
+// It holds a live GitHub session cookie: keep it private and delete it after recording.
+const GITHUB_STATE = process.env.GITHUB_STATE;
 const browser = await chromium.launch();
-const ctx = await browser.newContext({ viewport: { width: W, height: H }, recordVideo: { dir: OUT, size: { width: W, height: H } }, colorScheme: "dark" });
+const ctx = await browser.newContext({
+  viewport: { width: W, height: H }, recordVideo: { dir: OUT, size: { width: W, height: H } }, colorScheme: "dark",
+  ...(GITHUB_STATE ? { storageState: GITHUB_STATE } : {}),
+});
 const page = await ctx.newPage();
 const sleep = (ms) => page.waitForTimeout(ms);
+const t0 = Date.now();
+const mark = (label) => console.log(`MARK ${label} ${((Date.now() - t0) / 1000).toFixed(1)}`);
 
 // ------------------------------------------------------------------ overlays (DOM only; no eval needed)
 async function overlay() {
@@ -140,6 +150,23 @@ try {
   await type(page.getByLabel("Password"), "Demo!Passw0rd-2026");
   await click(page.getByRole("button", { name: "Create account" }), 1500);
 
+  // --- GitHub OAuth (only when a signed-in profile is supplied)
+  if (GITHUB_STATE) {
+    await page.goto(`${BASE}/repositories?add=1`);
+    await caption("Connect GitHub with OAuth to audit private repositories. The token is encrypted at rest.", 1200);
+    await click(page.getByRole("tab", { name: /GitHub/ }), 900);
+    await click(page.getByRole("button", { name: "Connect GitHub" }), 300);
+    await page.waitForURL(/\/repositories/, { timeout: 60_000 });
+    await page.getByRole("dialog").waitFor();
+    await caption("Connected. Your GitHub repositories, private ones included, can now be added in one click.");
+    await click(page.getByRole("tab", { name: /GitHub/ }), 600);
+    await page.getByRole("dialog").locator("ul li").first().waitFor({ timeout: 30_000 });
+    await sleep(3200);
+    await caption("For this demo we'll audit an intentionally vulnerable sample app instead.", 1400);
+    await page.keyboard.press("Escape");
+    await sleep(500);
+  }
+
   // --- add repository
   await page.goto(`${BASE}/repositories?add=1`);
   await caption("Add a repository: upload a ZIP, or paste a public GitHub, GitLab or Bitbucket URL.", 1500);
@@ -156,8 +183,13 @@ try {
   await click(page.getByRole("button", { name: "Start audit" }).last(), 600);
   await page.waitForURL(/\/audits\/[0-9a-f-]+$/);
   const auditUrl = page.url();
-  await caption("A 12-stage pipeline runs in a background worker. Uploaded code is analysed, never executed.");
-  await page.getByText("Findings summary").waitFor({ timeout: 240_000 });
+  mark("audit-start");
+  await caption("A 12-stage pipeline runs in a background worker. Uploaded code is analysed, never executed.", 9000);
+  await caption("Scanners run first: Semgrep, Bandit, Gitleaks and OSV.dev dependency checks.", 9000);
+  await caption("Then Gemini reviews the redacted code against each control, using retrieval (RAG) over the indexed repo.", 10000);
+  await caption("Every AI claim must cite real file lines. Citations that don't match the code are rejected.");
+  await page.getByText("Findings summary").waitFor({ timeout: 600_000 });
+  mark("audit-done");
   await sleep(1500);
   await caption("Done. Findings are grouped by severity, with coverage per framework.", 3200);
   await caption("Evidence coverage shows what the code could prove. It is not a compliance score.", 1000);
@@ -179,7 +211,23 @@ try {
   await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
   await sleep(800);
 
+  // --- LLM-assisted findings
+  await page.goto(`${auditUrl}/findings?origin=llm`);
+  await page.locator("tbody tr").first().waitFor();
+  await caption("Findings Gemini added on top of the scanners are labelled LLM-assisted, with verified citations.", 2600);
+  const cors = page.locator("tbody tr").filter({ hasText: /CORS/i }).first();
+  if (await cors.count()) {
+    await click(cors, 1500);
+    await caption("Here Gemini caught a wildcard CORS policy that none of the scanners flagged.", 3800);
+    await scroll(500, 10, 90);
+    await sleep(1800);
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "smooth" }));
+    await sleep(600);
+  }
+
   // --- triage
+  await page.goto(`${auditUrl}/findings?severity=critical`);
+  await click(page.locator("tbody tr").filter({ hasText: "AWS credential" }).first(), 1200);
   await caption("People stay in charge: triage each finding, with a justification recorded in the audit log.");
   await point(page.getByLabel("Status"));
   await page.getByLabel("Status").selectOption("in_progress");
@@ -212,7 +260,7 @@ try {
   await caption("The same engine runs in CI as a GitHub Action, and can block merges on a severity threshold.", 3800);
   await caption("");
 
-  await card("AutoAudit.AI", `FastAPI · Celery · PostgreSQL + pgvector · React · Gemini (optional)\n${REPO_URL}\n\nCompliance assistance only: not a certification or audit opinion.`, 5000);
+  await card("AutoAudit.AI", `FastAPI · Celery · PostgreSQL + pgvector · React · Gemini\n${REPO_URL}\n\nCompliance assistance only: not a certification or audit opinion.`, 5000);
   console.log("DEMO RECORDED");
 } catch (e) {
   console.error("DEMO FAILED:", e.message);

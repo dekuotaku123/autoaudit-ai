@@ -12,7 +12,7 @@ AutoAudit.AI runs secret detection, static analysis, dependency advisories and i
 
 ## Demo video
 
-▶️ **[Watch the 2-minute walkthrough on YouTube](https://youtu.be/REPLACE_WITH_VIDEO_ID)**: sign up, upload a repository, run an audit, review redacted findings, triage, and export a report. Every screen is the real app running locally.
+▶️ **[Watch the 3-minute walkthrough on YouTube](https://youtu.be/REPLACE_WITH_VIDEO_ID)**: sign up, upload a repository, run an audit, review redacted findings, triage, and export a report. Every screen is the real app running locally.
 
 ## What it does
 
